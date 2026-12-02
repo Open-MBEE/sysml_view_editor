@@ -193,22 +193,48 @@ await replace(
   'var capabilities = []string{',
   'var capabilities = []string{\n "studio_exploration_v1",\n "studio_evaluate_view_v1",\n "studio_relationships_v1",\n "studio_render_document_v1",',
 );
+const pinnedGo = (binary) => {
+  try {
+    return execFileSync(binary, ['version'], { encoding: 'utf8' }).startsWith(
+      'go version go1.27.3 ',
+    )
+      ? binary
+      : undefined;
+  } catch {
+    return undefined;
+  }
+};
 let go = process.env.SYSML_GO;
 if (!go) {
-  try {
-    const candidate = resolve(cache, 'go/bin/go');
-    await access(candidate);
-    go = candidate;
-  } catch {}
+  const home = process.env.HOME ?? '';
+  go = [
+    resolve(cache, 'go/bin/go'),
+    'go1.27.3',
+    resolve(home, 'go/bin/go1.27.3'),
+    resolve(home, 'sdk/go1.27.3/bin/go'),
+    'go',
+    resolve(process.env.GOROOT ?? '/usr/local/go', 'bin/go'),
+    '/opt/homebrew/bin/go',
+  ].find(pinnedGo);
 }
 if (!go) {
-  if (process.platform !== 'linux' || process.arch !== 'x64')
+  const pinnedDownload = {
+    'linux x64': [
+      'go1.27.3.linux-amd64.tar.gz',
+      '65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40',
+    ],
+    'darwin arm64': [
+      'go1.27.3.darwin-arm64.tar.gz',
+      'dd3908cf20959d798c1e06ebe5b72213f0505ce01373b40ce3110975a6cd99c2',
+    ],
+  }[`${process.platform} ${process.arch}`];
+  if (!pinnedDownload)
     throw new Error('Set SYSML_GO to a local Go 1.27.3 binary.');
-  const toolArchive = resolve(cache, 'go1.27.3.linux-amd64.tar.gz');
+  const toolArchive = resolve(cache, pinnedDownload[0]);
   await download(
-    'https://go.dev/dl/go1.27.3.linux-amd64.tar.gz',
+    `https://go.dev/dl/${pinnedDownload[0]}`,
     toolArchive,
-    '65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40',
+    pinnedDownload[1],
   );
   execFileSync('tar', ['-xzf', toolArchive, '-C', cache]);
   go = resolve(cache, 'go/bin/go');

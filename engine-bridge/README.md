@@ -7,7 +7,7 @@ The browser app requires OpenSysML and SysML Toolkit WASM workers. Preparation s
 | OpenSysML     | 0.12.0 / `760c4d1fc8edfa4e214423099065c0a7c1b24e2d`  | Parsing, model inspection, validation and native evaluation |
 | SysML Toolkit | 0.10.10 / `339ef0e073d06e553e81c079755ddfcd224e4b92` | Source transformations and draft language queries           |
 
-`scripts/prepare-opensysml.mjs` verifies the source archive, applies the retained overlays under `engine-bridge/opensysml/`, runs bridge tests and builds with Go 1.27.3. The derived module exposes `studio_evaluate_view_v1`, `studio_relationships_v1`, `studio_exploration_v1` and `studio_render_document_v1`. It records source/archive, overlay, builder, toolchain, binary and runtime identities. Set `SYSML_GO` to a local Go 1.27.3 binary on platforms without the pinned Linux x64 download path.
+`scripts/prepare-opensysml.mjs` verifies the source archive, applies the retained overlays under `engine-bridge/opensysml/`, runs bridge tests and builds with Go 1.27.3. The derived module exposes `studio_evaluate_view_v1`, `studio_relationships_v1`, `studio_exploration_v1` and `studio_render_document_v1`. It records source/archive, overlay, builder, toolchain, binary and runtime identities. It detects a local Go 1.27.3 install (PATH, `go1.27.3` wrapper, `~/sdk/go1.27.3`, `GOROOT` and common locations); `SYSML_GO` overrides detection. Without one, Linux x64 and macOS arm64 download the pinned toolchain; set `SYSML_GO` on other platforms.
 
 `scripts/prepare-sysml-toolkit.mjs` verifies its release archive and every prepared asset. It retains the Apache and EPL licenses, library assets, build information and third-party notices. Neither preparation script installs a toolchain globally.
 
