@@ -195,9 +195,10 @@ await replace(
 );
 const pinnedGo = (binary) => {
   try {
-    return execFileSync(binary, ['version'], { encoding: 'utf8' }).startsWith(
-      'go version go1.27.3 ',
-    )
+    return execFileSync(binary, ['version'], {
+      encoding: 'utf8',
+      env: { ...process.env, GOTOOLCHAIN: 'local' },
+    }).startsWith('go version go1.27.3 ')
       ? binary
       : undefined;
   } catch {
@@ -239,7 +240,10 @@ if (!go) {
   execFileSync('tar', ['-xzf', toolArchive, '-C', cache]);
   go = resolve(cache, 'go/bin/go');
 }
-const toolchain = execFileSync(go, ['version'], { encoding: 'utf8' }).trim();
+const toolchain = execFileSync(go, ['version'], {
+  encoding: 'utf8',
+  env: { ...process.env, GOTOOLCHAIN: 'local' },
+}).trim();
 if (!toolchain.startsWith('go version go1.27.3 '))
   throw new Error('The native view bridge requires Go 1.27.3.');
 await mkdir(destination, { recursive: true });
