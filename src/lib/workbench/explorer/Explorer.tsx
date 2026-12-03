@@ -15,6 +15,7 @@ export function Explorer({
   onDocument,
   onSelect,
   onNewView,
+  onAddFile,
 }: {
   state: WorkspaceState;
   file: string;
@@ -25,6 +26,7 @@ export function Explorer({
   onDocument: (id: string) => void;
   onSelect: (element: ModelElement) => void;
   onNewView: () => void;
+  onAddFile: () => void;
 }) {
   const views =
     state.model?.elements.filter((item) => item.kind === 'viewUsage') ?? [];
@@ -35,6 +37,17 @@ export function Explorer({
         title="Files"
         icon={Folder}
         count={state.project?.drafts.length ?? 0}
+        actions={
+          <Button
+            variant="ghost"
+            className="small"
+            disabled={state.busy || !state.project}
+            onClick={onAddFile}
+          >
+            <Plus aria-hidden="true" />
+            Add file
+          </Button>
+        }
       >
         {state.project?.drafts.map((document) => (
           <Button

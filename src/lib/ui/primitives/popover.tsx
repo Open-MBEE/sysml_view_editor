@@ -1,4 +1,5 @@
 // Adapted from shadcn/ui (MIT). See static/licenses/shadcn-ui.txt.
+import { useFullscreenContainer } from '../fullscreen-container';
 
 import * as React from 'react';
 import { cn } from 'cn';
@@ -22,8 +23,9 @@ function PopoverContent({
   sideOffset = 4,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  const fullscreenContainer = useFullscreenContainer();
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={fullscreenContainer}>
       <PopoverPrimitive.Content
         data-slot="popover-content"
         align={align}

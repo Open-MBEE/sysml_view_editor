@@ -1,4 +1,5 @@
 // Adapted from shadcn/ui (MIT). See static/licenses/shadcn-ui.txt.
+import { useFullscreenContainer } from '../fullscreen-container';
 
 import * as React from 'react';
 import { cn } from 'cn';
@@ -35,8 +36,9 @@ function TooltipContent({
   children,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+  const fullscreenContainer = useFullscreenContainer();
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={fullscreenContainer}>
       <TooltipPrimitive.Content
         data-slot="tooltip-content"
         sideOffset={sideOffset}

@@ -594,3 +594,20 @@
 .scope-picker-content [data-slot='native-select-wrapper'] {
   width: 100%;
 }
+
+.diagram-display-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.editor-content:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  background: var(--sysml-canvas);
+}
+
+.source-operation {
+  margin: 0;
+  font-size: 11px;
+  color: var(--sysml-muted);
+}

@@ -379,6 +379,19 @@ export function createWorkspace(dependencies: {
         finish(token);
       }
     },
+    addDraftFile(name: string, text: string) {
+      alive();
+      if (state.busy) throw new Error('Finish the current operation first.');
+      const { project } = accepted();
+      const drafts = validateDocuments([...project.drafts, { name, text }]);
+      proposals.clear();
+      generation++;
+      publish({
+        project: { ...project, drafts },
+        diagnostics: [],
+        diagnosticDocuments: [],
+      });
+    },
     updateDraft(file: string, text: string) {
       alive();
       const { project } = accepted();

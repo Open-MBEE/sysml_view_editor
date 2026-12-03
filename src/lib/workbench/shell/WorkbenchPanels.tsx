@@ -162,7 +162,12 @@ function useLayoutController(mode: Mode, onMode: (mode: Mode) => void) {
     preferences.inspection,
     narrow,
   ]);
+  function leaveFullscreen() {
+    if (document.fullscreenElement)
+      void document.exitFullscreen().catch(() => {});
+  }
   function show(id: Tool, focus = false) {
+    leaveFullscreen();
     setExpanded(null);
     if (id === 'source') {
       if (mode === 'diagram') onMode('split');
@@ -191,6 +196,7 @@ function useLayoutController(mode: Mode, onMode: (mode: Mode) => void) {
     else show(id);
   }
   function inspect(tab: Preferences['inspectionTab'], focus = false) {
+    leaveFullscreen();
     remember({ inspectionClosed: false, inspectionTab: tab });
     if (mode === 'code') onMode('split');
     setExpanded(null);
@@ -200,9 +206,9 @@ function useLayoutController(mode: Mode, onMode: (mode: Mode) => void) {
     setExpanded((before) => (before === id ? null : id));
     focusTarget.current = triggers[id].current;
   }
-  function focus() {
+  function focus(returnTo?: HTMLButtonElement) {
     setExpanded((before) => (before === 'canvas' ? null : 'canvas'));
-    focusTarget.current = toggleFocus.current;
+    focusTarget.current = returnTo ?? toggleFocus.current;
   }
   function changed(
     group: 'outer' | 'editors' | 'vertical',
@@ -309,7 +315,7 @@ export function PanelControls() {
         label={c.expanded === 'canvas' ? 'Restore workspace' : 'Focus model'}
         icon={Focus}
         aria-pressed={c.expanded === 'canvas'}
-        onClick={c.focus}
+        onClick={() => c.focus()}
       />
       <Popover>
         <PopoverTrigger asChild>
@@ -705,5 +711,71 @@ export function WorkbenchPanels({
         </ResizablePanelGroup>
       </ResizablePanel>
     </ResizablePanelGroup>
+  );
+}
+
+/** Diagram-local controls reuse the shell's temporary focus layout. */
+export function DiagramDisplayControls() {
+  const c = usePanels();
+  const root = useRef<HTMLDivElement>(null);
+  const fullscreenButton = useRef<HTMLButtonElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const wasFullscreen = useRef(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const changed = () => {
+      const active =
+        document.fullscreenElement === root.current?.closest('.editor-content');
+      setFullscreen(active);
+      if (!active && wasFullscreen.current)
+        fullscreenButton.current?.focus({ preventScroll: true });
+      wasFullscreen.current = active;
+    };
+    changed();
+    document.addEventListener('fullscreenchange', changed);
+    return () => document.removeEventListener('fullscreenchange', changed);
+  }, []);
+  async function toggleFullscreen() {
+    setError('');
+    try {
+      if (fullscreen) await document.exitFullscreen();
+      else
+        await root.current
+          ?.closest<HTMLElement>('.editor-content')
+          ?.requestFullscreen();
+    } catch {
+      setError(
+        'Fullscreen is unavailable. You can still maximize the diagram.',
+      );
+    }
+  }
+  return (
+    <div
+      ref={root}
+      className="diagram-display-controls"
+      role="group"
+      aria-label="Diagram display"
+    >
+      <IconButton
+        label={
+          c.expanded === 'canvas'
+            ? 'Restore diagram layout'
+            : 'Maximize diagram'
+        }
+        icon={c.expanded === 'canvas' ? Minimize2 : Maximize2}
+        aria-pressed={c.expanded === 'canvas'}
+        onClick={(event) => c.focus(event.currentTarget)}
+      />
+      {document.fullscreenEnabled && (
+        <IconButton
+          ref={fullscreenButton}
+          label={fullscreen ? 'Exit diagram fullscreen' : 'Fullscreen diagram'}
+          icon={fullscreen ? Minimize2 : Focus}
+          aria-pressed={fullscreen}
+          onClick={() => void toggleFullscreen()}
+        />
+      )}
+      {error && <span role="status">{error}</span>}
+    </div>
   );
 }

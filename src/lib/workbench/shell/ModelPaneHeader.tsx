@@ -1,3 +1,4 @@
+import { DiagramDisplayControls } from './WorkbenchPanels';
 import { supportsDiagram } from '../diagrams/supports-diagram';
 import type { ReactNode } from 'react';
 import type { WorkspaceState } from '$lib/workspace/createWorkspace';
@@ -60,6 +61,7 @@ export function ModelPaneHeader({
           {children}
         </div>
         {actions}
+        {representation === 'diagram' && <DiagramDisplayControls />}
         {(representation === 'table' || representation === 'matrix') && (
           <p className="model-header-scope">Project-wide requirements</p>
         )}

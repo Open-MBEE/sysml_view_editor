@@ -48,6 +48,8 @@ Explorer has independent Files, Views, Documents and Model sections. Fold a sect
 
 ## Features
 
+- **Add project files.** Use Files → Add file to create or import a `.sysml` draft without replacing the open project. Apply validates the complete source set; failed validation retains the previous model and every draft.
+- **Expand diagrams.** Maximize diagram temporarily hides the surrounding tools; Restore diagram layout returns them. Fullscreen diagram uses browser fullscreen where supported; Escape exits browser fullscreen. Both retain the camera, selection and drafts.
 - **Edit highlighted SysML source.** CodeMirror provides line numbers, bracket matching/closing, indentation, find/replace and draft undo/redo. Apply or discard changes, undo/redo accepted source transactions, and keep the last valid model when a draft fails validation.
 - **Query the draft model.** Request engine-backed completion, symbol information and project-file definitions against the complete current source set.
 - **Inspect requirement graphs.** Browse requirement definitions/usages, declared identifiers and documentation, typing, hierarchy and positive/negated satisfaction links. Follow exact source declarations; diagram links do not report executed test results.

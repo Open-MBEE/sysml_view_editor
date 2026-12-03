@@ -151,7 +151,7 @@ The inherited-member critical regression imports a positioned project captured w
 
 ## Representative visual suite
 
-The permanent visual suite contains **61 scenarios and 87 baselines**, reduced from 114 scenarios and 163 baselines by consolidating repeated theme/width combinations. Each surface generally keeps a light desktop case and a dark compact case. Entry surfaces retain desktop, tablet and phone breakpoints; dedicated narrow header, appearance, nested assembly and forced-colour coverage remains. All distinct visual workflows remain represented, including diagrams, requirements, tables/matrix, documents, authoring/recovery dialogs, source controls and the content picker.
+The permanent visual suite contains **65 scenarios and 95 baselines**, reduced from 114 scenarios and 163 baselines by consolidating repeated theme/width combinations. Each surface generally keeps a light desktop case and a dark compact case. Entry surfaces retain desktop, tablet and phone breakpoints; dedicated narrow header, appearance, nested assembly and forced-colour coverage remains. Four added file-dialog/diagram-expansion cases cover desktop and phone sizes in both themes. All distinct visual workflows remain represented, including diagrams, requirements, tables/matrix, documents, authoring/recovery dialogs, source controls and the content picker.
 
 This intentionally gives up exhaustive theme-by-width combinations for every surface. It does not remove functional assertions, relax screenshot tolerances or skip failing tests. CI still runs the complete retained visual project under the existing selection policy. Add a new visual case for a distinct state or a demonstrated gap rather than expanding every surface into a Cartesian matrix.
 

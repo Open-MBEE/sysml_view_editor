@@ -1,4 +1,5 @@
 // Adapted from shadcn/ui (MIT). See static/licenses/shadcn-ui.txt.
+import { useFullscreenContainer } from '../fullscreen-container';
 import * as React from 'react';
 import { cn } from 'cn';
 import { XIcon } from 'lucide-react';
@@ -54,8 +55,9 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
 }) {
+  const fullscreenContainer = useFullscreenContainer();
   return (
-    <DialogPortal data-slot="dialog-portal">
+    <DialogPortal data-slot="dialog-portal" container={fullscreenContainer}>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"

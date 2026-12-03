@@ -70,11 +70,7 @@ export function SourcePaneHeader({
           title="Apply and discard affect all project source drafts"
         >
           <span className={state.unapplied ? 'pending' : ''}>
-            {state.busy
-              ? 'Working…'
-              : state.unapplied
-                ? 'Draft not applied'
-                : 'Source applied'}
+            {state.unapplied ? 'Draft not applied' : 'Source applied'}
           </span>
           <Button
             variant="ghost"
@@ -98,6 +94,11 @@ export function SourcePaneHeader({
         </div>
         <span className="source-action-balance" aria-hidden="true" />
       </div>
+      {state.busy && (
+        <p className="source-operation" role="status">
+          Model operation in progress…
+        </p>
+      )}
     </header>
   );
 }
