@@ -36,7 +36,8 @@ license is retained in static/licenses/react-resizable-panels.txt.
 Radix UI, cn, class-variance-authority, Lucide React, Tailwind CSS and
 animation utilities retain their upstream package licenses.
 
-ABeeZee Regular (Latin subset) is bundled from @fontsource/abeezee 5.3.0.
+The previous ABeeZee Regular (Latin subset) from @fontsource/abeezee 5.3.0
+is retained for rollback.
 Copyright 2011 The ABeeZee Project Authors. SIL Open Font License 1.1 and
 asset provenance are retained in static/fonts/abeezee/.
 
@@ -60,3 +61,10 @@ calm-studio/apps/studio/src/lib/sysml/source-highlight.ts.
 
 CodeMirror 6 and its Lezer/editor dependencies are MIT licensed. Package versions
 and upstream license texts are retained in static/licenses/codemirror.txt.
+
+OpenMBEE design system CSS is vendored from
+https://github.com/Open-MBEE/design-system-assets
+at 8685bc6e42887ade320a88830b40ec67aea69567 (MIT). Its license and
+ABeeZee Regular font/OFL are retained under
+src/lib/ui/vendor/openmbee/8685bc6e/. This is the active UI font.
+See docs/openmbee-design-system.md for source and archive checksum.

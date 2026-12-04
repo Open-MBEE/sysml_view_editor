@@ -1,12 +1,12 @@
 /* Adapted from DSG sysml_ide, revision bdb85e2341ba5a1a7ce3c6fab4f056c5cb6bca18.
  * SPDX-License-Identifier: Apache-2.0; see NOTICE. */
 .sysml-appearance {
-  --sysml-space-1: 4px;
-  --sysml-space-2: 8px;
-  --sysml-space-3: 12px;
-  --sysml-space-4: 16px;
-  --sysml-space-6: 24px;
-  --sysml-control-radius: 6px;
+  --sysml-space-1: var(--openmbee-space-1);
+  --sysml-space-2: var(--openmbee-space-2);
+  --sysml-space-3: var(--openmbee-space-3);
+  --sysml-space-4: var(--openmbee-space-4);
+  --sysml-space-6: var(--openmbee-space-6);
+  --sysml-control-radius: var(--openmbee-radius-control);
   --sysml-focus-width: 2px;
   --sysml-success: #247254;
   --sysml-info: #0b6f8f;
@@ -19,20 +19,20 @@
   --sysml-entities: #126f79;
   --sysml-parameters: #8b6110;
   color-scheme: light;
-  --sysml-surface: #ffffff;
-  --sysml-subtle: #f6f6f8;
+  --sysml-surface: var(--openmbee-color-surface);
+  --sysml-subtle: var(--openmbee-color-surface-alt);
   --sysml-canvas: #fafafc;
   --sysml-grid: #d6d6d6;
-  --sysml-text: #10052f;
-  --sysml-muted: #4e4764;
-  --sysml-border: #d6d6d6;
+  --sysml-text: var(--openmbee-color-text);
+  --sysml-muted: var(--openmbee-color-muted);
+  --sysml-border: var(--openmbee-color-border);
   --sysml-stroke: #10052f;
   --sysml-node-border: color-mix(
     in srgb,
     var(--sysml-stroke) 65%,
     var(--sysml-border)
   );
-  --sysml-accent: #10052f;
+  --sysml-accent: var(--openmbee-color-dark);
   --sysml-active-bg: #e0f8fe;
   --sysml-active-text: #10052f;
   --sysml-error: #b91c1c;

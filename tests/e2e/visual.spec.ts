@@ -487,11 +487,6 @@ for (const theme of ['light', 'dark']) {
 
 for (const theme of ['light', 'dark']) {
   for (const width of [1440, 768, 390]) {
-    if (!(
-      (theme === 'light' && [1440, 390].includes(width)) ||
-      (theme === 'dark' && width === 768)
-    ))
-      continue;
     test(`OpenMBEE entry surfaces in ${theme} at ${width}`, async ({
       page,
     }) => {

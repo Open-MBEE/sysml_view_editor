@@ -32,7 +32,7 @@ export function ProjectLauncher({
     heading.current?.focus();
   }, []);
   return (
-    <div className="entry-page launcher-page">
+    <div className="openmbee-theme entry-page launcher-page">
       <header className="entry-header">
         <Brand onHome={onHome} />
         <nav aria-label="Launcher settings">
@@ -132,7 +132,9 @@ export function ProjectLauncher({
       </main>
       <footer className="entry-footer">
         <span>OpenMBEE View Editor</span>
-        <span className="stage-label">Sandbox</span>
+        <span className="openmbee-label openmbee-label--muted stage-label">
+          Sandbox
+        </span>
       </footer>
     </div>
   );
