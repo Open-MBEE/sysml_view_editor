@@ -304,3 +304,42 @@ test('fullscreen keeps dialogs visible and leaves fullscreen when revealing Insp
     page.getByRole('complementary', { name: 'Properties', exact: true }),
   ).toBeVisible();
 });
+
+test('document source reveal exits fullscreen when Source is already open in split layout', async ({
+  page,
+}) => {
+  const { openRoverReport } = await import('./document-support');
+  const { copySourceSelection } = await import('./support');
+  const { pane } = await openRoverReport(page);
+  await page
+    .getByRole('button', { name: 'Show source and model', exact: true })
+    .click();
+  const source = page.getByRole('textbox', {
+    name: 'SysML source',
+    exact: true,
+  });
+  await expect(source).toBeVisible();
+  const before = (await downloadProject(page)).bundle;
+  await openNamedView(page, 'RoverViews::architecture');
+  await page
+    .getByRole('button', { name: 'Fullscreen diagram', exact: true })
+    .click();
+  await expect
+    .poll(() => page.evaluate(() => !!document.fullscreenElement))
+    .toBe(true);
+  await page
+    .getByRole('tab', { name: 'InspectionReport', exact: true })
+    .click();
+  await pane.getByRole('link', { name: 'rover', exact: true }).click();
+  await expect
+    .poll(() => page.evaluate(() => !!document.fullscreenElement), {
+      timeout: 3000,
+    })
+    .toBe(false);
+  await expect(source).toBeVisible();
+  await expect(source).toBeFocused();
+  await expect
+    .poll(() => copySourceSelection(source))
+    .toBe('part rover : InspectionRover;');
+  expect((await downloadProject(page)).bundle).toEqual(before);
+});

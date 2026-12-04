@@ -256,6 +256,7 @@ function useLayoutController(mode: Mode, onMode: (mode: Mode) => void) {
     vertical,
     triggers,
     toggleFocus,
+    leaveFullscreen,
     remember,
     show,
     hide,
@@ -428,12 +429,10 @@ export function WorkbenchPanels({
     inspection: inspectionRequest,
   });
   useEffect(() => {
-    if (
-      sourceRequest !== requests.current.source &&
-      sourceRequest &&
-      !c.visible.source
-    )
-      c.show('source');
+    if (sourceRequest !== requests.current.source && sourceRequest) {
+      c.leaveFullscreen();
+      if (!c.visible.source) c.show('source');
+    }
     requests.current.source = sourceRequest;
   }, [sourceRequest]);
   const sourceContent = useRef<HTMLDivElement>(null);
