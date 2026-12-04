@@ -1565,3 +1565,41 @@ for (const theme of ['light', 'dark'])
       await expect(trigger).toBeFocused();
     });
   }
+
+for (const [width, theme] of [
+  [1440, 'light'],
+  [1440, 'dark'],
+  [390, 'light'],
+  [390, 'dark'],
+] as const) {
+  test(`file dialog and diagram expansion at ${width}px in ${theme}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await ready(page, { split: false, inspection: false });
+    await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+    const appearance = page.getByRole('dialog', {
+      name: 'Appearance',
+      exact: true,
+    });
+    await appearance.getByLabel('Theme', { exact: true }).selectOption(theme);
+    await appearance.getByRole('button', { name: 'Done', exact: true }).click();
+    await page.getByRole('button', { name: 'Add file', exact: true }).click();
+    const dialog = page.getByRole('dialog', {
+      name: 'Add source file',
+      exact: true,
+    });
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveScreenshot(`add-file-${width}-${theme}.png`);
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'Maximize diagram', exact: true })
+      .click();
+    await expect(
+      page.getByRole('button', { name: 'Restore diagram layout', exact: true }),
+    ).toBeVisible();
+    await expect(page).toHaveScreenshot(
+      `diagram-expanded-${width}-${theme}.png`,
+    );
+  });
+}

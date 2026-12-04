@@ -191,6 +191,8 @@ export function SourceEditor({
       if (completed) return;
       const rect = container.getBoundingClientRect();
       if (
+        (owner.fullscreenElement &&
+          !owner.fullscreenElement.contains(container)) ||
         container.closest('[hidden], [inert]') ||
         rect.width <= 0 ||
         rect.height <= 0
@@ -202,6 +204,7 @@ export function SourceEditor({
     function stop() {
       completed = true;
       observer.disconnect();
+      owner.removeEventListener('fullscreenchange', focusWhenVisible);
       owner.removeEventListener('pointerdown', stop, true);
       owner.removeEventListener('keydown', stop, true);
     }
@@ -209,6 +212,7 @@ export function SourceEditor({
     // not revive the older request and steal focus from its toggle.
     owner.addEventListener('pointerdown', stop, true);
     owner.addEventListener('keydown', stop, true);
+    owner.addEventListener('fullscreenchange', focusWhenVisible);
     observer.observe(container);
     const frame = requestAnimationFrame(focusWhenVisible);
     focusWhenVisible();

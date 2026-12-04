@@ -79,6 +79,34 @@ function setup(requirements?: RequirementsEngine) {
   };
 }
 describe('source transactions', () => {
+  it('adds files as drafts, preserves existing text on errors, and applies with undo/redo', async () => {
+    const { workspace } = setup();
+    await workspace.open(project());
+    workspace.updateDraft('model.sysml', source + '\n// retained');
+    workspace.addDraftFile('extra.sysml', 'package Extra;');
+    const before = workspace.snapshot();
+    expect(before.project?.documents).toEqual(project().documents);
+    expect(before.project?.drafts).toHaveLength(2);
+    expect(before.project?.drafts[0]?.text).toContain('// retained');
+    expect(() => workspace.addDraftFile('extra.sysml', '')).toThrow();
+    expect(() => workspace.addDraftFile('../bad.sysml', '')).toThrow();
+    expect(workspace.snapshot()).toEqual(before);
+    const roundtrip = readProject(JSON.stringify(before.project));
+    expect(roundtrip.drafts).toEqual(before.project?.drafts);
+    await workspace.apply();
+    expect(workspace.snapshot().project?.documents).toEqual(
+      before.project?.drafts,
+    );
+    workspace.undo();
+    expect(workspace.snapshot().project?.documents).toEqual(
+      project().documents,
+    );
+    workspace.redo();
+    expect(workspace.snapshot().project?.documents).toEqual(
+      before.project?.drafts,
+    );
+  });
+
   it('keeps recovered projects unsaved until download and retains the baseline after a failed open', async () => {
     const { workspace } = setup();
     await workspace.open(project(), { unsaved: true });

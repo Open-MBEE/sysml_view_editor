@@ -27,10 +27,11 @@ export function WorkbenchDialogs({
   error,
   onClose,
   onNewProject,
+  onAddFile,
   onReviewView,
   onAccept,
 }: {
-  kind: 'project' | 'view' | 'part' | 'connection' | 'proposal' | null;
+  kind: 'file' | 'project' | 'view' | 'part' | 'connection' | 'proposal' | null;
   fallbackFocus?: RefObject<HTMLElement | null>;
   model: ModelSnapshot | null;
   selected?: ModelElement;
@@ -41,6 +42,7 @@ export function WorkbenchDialogs({
   busy: boolean;
   error: string;
   onClose: () => void;
+  onAddFile: (name: string, text: string) => void;
   onNewProject: (name: string) => void;
   onReviewView: (command: SemanticCommand) => void;
   onAccept: () => void;
@@ -50,18 +52,23 @@ export function WorkbenchDialogs({
       fallbackFocus={fallbackFocus}
       open={kind !== null}
       title={
-        kind === 'project'
-          ? 'New project'
-          : kind === 'view'
-            ? 'New view'
-            : kind === 'part'
-              ? 'New part'
-              : kind === 'connection'
-                ? 'Connect ports'
-                : 'Review source change'
+        kind === 'file'
+          ? 'Add source file'
+          : kind === 'project'
+            ? 'New project'
+            : kind === 'view'
+              ? 'New view'
+              : kind === 'part'
+                ? 'New part'
+                : kind === 'connection'
+                  ? 'Connect ports'
+                  : 'Review source change'
       }
       onClose={onClose}
     >
+      {kind === 'file' && (
+        <AddFileForm onClose={onClose} onAdd={onAddFile} busy={busy} />
+      )}
       {kind === 'project' && (
         <NewProjectForm onClose={onClose} onCreate={onNewProject} />
       )}
@@ -299,6 +306,78 @@ function NewViewForm({
         </Button>
         <Button variant="default" disabled={busy || !owner || !subject}>
           Review source
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function AddFileForm({
+  onClose,
+  onAdd,
+  busy,
+}: {
+  onClose: () => void;
+  onAdd: (name: string, text: string) => void;
+  busy: boolean;
+}) {
+  const [name, setName] = useState('new.sysml');
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const [reading, setReading] = useState(false);
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onAdd(name.trim(), text);
+      }}
+    >
+      <p>
+        Create an empty file or import a .sysml file. It stays a draft until you
+        apply source.
+      </p>
+      <label>
+        Import source file
+        <Input
+          type="file"
+          accept=".sysml"
+          disabled={reading || busy}
+          onChange={async (event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            setReading(true);
+            setError('');
+            try {
+              if (file.size > 5 * 1024 * 1024)
+                throw new Error('Project sources exceed 5 MiB.');
+              const content = await file.text();
+              setName(file.name);
+              setText(content);
+            } catch (reason) {
+              setError(
+                reason instanceof Error ? reason.message : String(reason),
+              );
+            } finally {
+              setReading(false);
+            }
+          }}
+        />
+      </label>
+      <label>
+        File name
+        <Input
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+        />
+      </label>
+      {error && <p role="alert">{error}</p>}
+      <div className="dialog-actions">
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={busy || reading || !!error}>
+          Add file
         </Button>
       </div>
     </form>

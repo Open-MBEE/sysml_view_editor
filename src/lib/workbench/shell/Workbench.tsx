@@ -158,7 +158,7 @@ export function Workbench({
       }
     }),
     [dialog, setDialog] = useState<
-      'project' | 'view' | 'part' | 'connection' | 'proposal' | null
+      'file' | 'project' | 'view' | 'part' | 'connection' | 'proposal' | null
     >(null);
   const [proposal, setProposal] = useState<EditProposal>(),
     [focusRange, setFocusRange] = useState<{
@@ -278,6 +278,21 @@ export function Workbench({
                     'Diagram',
                 }
               : undefined;
+  const draftFileNames = JSON.stringify(
+    state.project?.drafts.map((item) => item.name) ?? [],
+  );
+  useEffect(() => {
+    const names: string[] = JSON.parse(draftFileNames);
+    if (!names.length) return;
+    setSourceTabs((tabs) => {
+      const retained = tabs.filter((tab) => names.includes(tab.id));
+      return retained.length === tabs.length ? tabs : retained;
+    });
+    if (!names.includes(file)) {
+      setFocusRange(undefined);
+      setFile(names[0]!);
+    }
+  }, [draftFileNames, file]);
   const cameraKey = `${projectGeneration}:${displayedView?.modelHash ?? ''}:${diagramIdentity ?? ''}`;
   const currentTabKey = currentTab ? JSON.stringify(currentTab) : '';
   useEffect(() => {
@@ -945,6 +960,10 @@ export function Workbench({
                   }
                   onSelect={selectElement}
                   onNewView={newView}
+                  onAddFile={() => {
+                    setError('');
+                    setDialog('file');
+                  }}
                 />
               }
               source={
@@ -1328,6 +1347,14 @@ export function Workbench({
           closeDialog();
         }}
         onNewProject={newProject}
+        onAddFile={(name, text) =>
+          void run(() => {
+            workspace().addDraftFile(name, text);
+            setFile(name);
+            showSourcePanel();
+            closeDialog();
+          })
+        }
         onReviewView={(command) => void run(() => reviewView(command))}
         onAccept={() => void run(accept)}
       />

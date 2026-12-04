@@ -532,3 +532,7 @@ The latest browser coverage above includes the existing identity, authoring, dia
 | Raw source navigation       | Removed UTF-16/CRLF translation; source-selection regression failed, restored editor scenarios passed                              | `sandbox/source-editor-fault.log`                                                                              |
 
 Historical hosted evidence: [Validate run 41314513339](https://github.com/Open-MBEE/sysml_view_editor/actions/runs/41314513339) passed for code head `f708b84`. That result does not establish CI for the later shell branch. Older milestone commands, counts and captures are available in Git history; they do not describe the current test inventory. Local artifacts under ignored `sandbox/` may be absent from other checkouts.
+
+## Project files and diagram display — 2026-12-03
+
+[Behavior, exact commands, split visual results and limits](research/project-reading-2026-12.md) record draft file addition, source-status clarity and diagram maximize/browser fullscreen on `feature/project-files-diagram-reading`. This includes bounded inspection/readability reconciliation, real-engine source history/reopen coverage and desktop/phone visual review. The original transient reports and tall automatic-layout limitation are not blanket-closed by these local checks.
