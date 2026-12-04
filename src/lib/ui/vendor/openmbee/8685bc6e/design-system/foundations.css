@@ -1,0 +1,48 @@
+/* Opt in with .openmbee-theme. No global element reset. */
+.openmbee-theme {
+  font-family: var(--openmbee-font-body);
+  font-size: var(--openmbee-font-size-body);
+  line-height: var(--openmbee-line-height);
+  color: var(--openmbee-color-text);
+  background: var(--openmbee-color-surface);
+}
+.openmbee-theme, .openmbee-theme *, .openmbee-theme *::before, .openmbee-theme *::after { box-sizing: border-box; }
+.openmbee-theme :where(h1, h2, h3, h4) {
+  font-weight: 400;
+  line-height: var(--openmbee-line-height-heading);
+  margin: 0 0 .5em;
+  letter-spacing: -.02em;
+}
+.openmbee-theme :where(h1) { font-size: var(--openmbee-font-size-h1); }
+.openmbee-theme :where(h2) { font-size: var(--openmbee-font-size-h2); }
+.openmbee-theme :where(h3) { font-size: var(--openmbee-font-size-h3); }
+.openmbee-theme :where(p) { margin: 0 0 1em; }
+.openmbee-theme :where(a) { color: var(--openmbee-color-link); text-underline-offset: .2em; }
+.openmbee-theme :where(img, svg) { max-width: 100%; height: auto; }
+.openmbee-theme :where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 3px solid var(--openmbee-color-focus);
+  outline-offset: 4px;
+}
+.openmbee-container { width: min(var(--openmbee-width-site), 100% - 40px); margin-inline: auto; }
+.openmbee-section { padding-block: var(--openmbee-space-12); }
+.openmbee-stack { display: grid; gap: var(--openmbee-space-6); }
+.openmbee-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--openmbee-space-5); }
+.openmbee-actions { display: flex; flex-wrap: wrap; gap: var(--openmbee-space-3); align-items: center; }
+.openmbee-reading { max-width: var(--openmbee-width-reading); }
+.openmbee-muted { color: var(--openmbee-color-muted); }
+.openmbee-lead { font-size: var(--openmbee-font-size-lead); }
+.openmbee-surface-alt { background: var(--openmbee-color-surface-alt); }
+/* Apply dark before nested cards; cards inherit this palette. */
+.openmbee-dark {
+  --openmbee-color-text: #fff;
+  --openmbee-color-muted: #d6d6d6;
+  --openmbee-color-link: #64ddfa;
+  --openmbee-color-surface: #10052f;
+  --openmbee-color-surface-alt: #2a1d5c;
+  --openmbee-color-border: #736a8c;
+  --openmbee-color-focus: #64ddfa;
+  color: var(--openmbee-color-text);
+  background: var(--openmbee-color-surface);
+}
+@media (max-width: 760px) { .openmbee-grid { grid-template-columns: minmax(0, 1fr); } }
+.openmbee-code { overflow: auto; font-family: var(--openmbee-font-mono); }

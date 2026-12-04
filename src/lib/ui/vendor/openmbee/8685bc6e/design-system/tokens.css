@@ -1,0 +1,43 @@
+/* Official palette and type: guidelines/OpenMBEE_brandguidelines.pdf.
+   Other values preserve supporting choices from www.openmbee.org. */
+:root {
+  --openmbee-color-dark: #10052f;
+  --openmbee-color-light: #64ddfa;
+  --openmbee-color-grey: #d6d6d6;
+  --openmbee-color-violet: #9d8cff;
+  --openmbee-color-text: #1d1740;
+  --openmbee-color-muted: #5d587a;
+  --openmbee-color-link: #0a6f8c;
+  --openmbee-color-surface: #fff;
+  --openmbee-color-surface-alt: #f3f2f8;
+  --openmbee-color-border: #e2e0ec;
+  --openmbee-color-focus: #0a6f8c;
+  --openmbee-color-action: var(--openmbee-color-light);
+  --openmbee-color-action-text: var(--openmbee-color-dark);
+  --openmbee-font-body: "ABeeZee", ui-sans-serif, system-ui, sans-serif;
+  --openmbee-font-mono: ui-monospace, monospace;
+  --openmbee-font-size-small: .875rem;
+  --openmbee-font-size-body: 1rem;
+  --openmbee-font-size-lead: 1.2rem;
+  --openmbee-font-size-h1: clamp(2rem, 5vw, 3.4rem);
+  --openmbee-font-size-h2: clamp(1.7rem, 3vw, 2.4rem);
+  --openmbee-font-size-h3: 1.15rem;
+  --openmbee-line-height: 1.6;
+  --openmbee-line-height-heading: 1.15;
+  --openmbee-space-1: 4px;
+  --openmbee-space-2: 8px;
+  --openmbee-space-3: 12px;
+  --openmbee-space-4: 16px;
+  --openmbee-space-5: 20px;
+  --openmbee-space-6: 24px;
+  --openmbee-space-8: 32px;
+  --openmbee-space-12: 48px;
+  --openmbee-space-16: 64px;
+  --openmbee-space-card: 26px;
+  --openmbee-space-panel: 30px;
+  --openmbee-width-site: 1180px;
+  --openmbee-width-reading: 820px;
+  --openmbee-radius-control: 10px;
+  --openmbee-radius-card: 14px;
+  --openmbee-shadow: 0 10px 30px rgb(16 5 47 / .1);
+}

@@ -232,3 +232,5 @@ Report suspected vulnerabilities privately to repository maintainers following t
 ## License
 
 Released under the [Apache License, Version 2.0](LICENSE). Reused engine sources, UI primitives, fonts and other assets retain their [copyright and provenance notices](NOTICE).
+
+The UI vendors a pinned [OpenMBEE design system](docs/openmbee-design-system.md); see that guide for provenance, theme integration, upgrades and rollback.

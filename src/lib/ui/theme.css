@@ -1,3 +1,7 @@
+@import './vendor/openmbee/8685bc6e/design-system/fonts.css';
+@import './vendor/openmbee/8685bc6e/design-system/tokens.css';
+@import './vendor/openmbee/8685bc6e/design-system/foundations.css';
+@import './vendor/openmbee/8685bc6e/design-system/components.css';
 @import './shadcn.css';
 @import './tokens.css';
 @import './controls.css';

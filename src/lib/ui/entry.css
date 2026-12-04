@@ -276,3 +276,41 @@
 .entry-page h1:focus {
   outline: none;
 }
+
+/* Consumer adapter: keep entry components in sync with saved appearance and
+   diagram palettes without applying website foundations inside the renderer. */
+.entry-page {
+  --openmbee-color-text: var(--sysml-text);
+  --openmbee-color-muted: var(--sysml-muted);
+  --openmbee-color-surface: var(--sysml-surface);
+  --openmbee-color-surface-alt: var(--sysml-subtle);
+  --openmbee-color-border: var(--sysml-border);
+  --openmbee-color-link: #0a6f8c;
+  --openmbee-color-focus: #0a6f8c;
+}
+[data-theme='dark'] .entry-page {
+  --openmbee-color-link: var(--openmbee-color-light);
+  --openmbee-color-focus: var(--openmbee-color-light);
+}
+.entry-page :is(h1, h2, h3, strong) {
+  font-weight: 400;
+}
+.entry-page .openmbee-button {
+  gap: var(--openmbee-space-2);
+}
+.entry-page .openmbee-button svg {
+  width: 16px;
+  height: 16px;
+}
+.landing-guide a {
+  color: var(--openmbee-color-link);
+}
+.launcher-choice[data-slot='button'] {
+  border-radius: var(--openmbee-radius-card);
+}
+@media (max-width: 400px) {
+  .entry-header {
+    flex-wrap: wrap;
+    padding-block: 12px;
+  }
+}

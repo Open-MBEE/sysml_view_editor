@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
 import { ArrowUpRight, ArrowRight } from 'lucide-react';
-import { Button } from '$lib/ui/primitives/button';
 import { AppearanceSettings } from '$lib/ui/AppearanceSettings';
 import { Brand, repository } from './Brand';
 
@@ -22,7 +21,7 @@ export function Landing({ onOpen }: { onOpen: (example?: boolean) => void }) {
     onOpen(example);
   }
   return (
-    <div className="entry-page landing-page">
+    <div className="openmbee-theme entry-page landing-page">
       <a className="skip-link" href="#landing-content">
         Skip to content
       </a>
@@ -30,17 +29,17 @@ export function Landing({ onOpen }: { onOpen: (example?: boolean) => void }) {
         <Brand onHome={() => heading.current?.focus()} />
         <nav aria-label="Product navigation">
           <AppearanceSettings />
-          <Button asChild>
-            <a href="/app" onClick={link}>
-              Open app <ArrowUpRight aria-hidden="true" />
-            </a>
-          </Button>
+          <a className="openmbee-button" href="/app" onClick={link}>
+            Open app <ArrowUpRight aria-hidden="true" />
+          </a>
         </nav>
       </header>
       <main id="landing-content">
         <section className="landing-intro" aria-labelledby="landing-title">
           <div className="landing-title">
-            <span className="stage-label">Sandbox</span>
+            <span className="openmbee-label openmbee-label--muted stage-label">
+              Sandbox
+            </span>
             <h1 id="landing-title" ref={heading} tabIndex={-1}>
               OpenMBEE
               <br />
@@ -56,11 +55,13 @@ export function Landing({ onOpen }: { onOpen: (example?: boolean) => void }) {
               Work with source, inspect named views, and review graphical
               changes in one local workspace.
             </p>
-            <Button asChild variant="outline" size="lg">
-              <a href="/app?example=1" onClick={(event) => link(event, true)}>
-                Try an example <ArrowRight aria-hidden="true" />
-              </a>
-            </Button>
+            <a
+              className="openmbee-button openmbee-button--secondary"
+              href="/app?example=1"
+              onClick={(event) => link(event, true)}
+            >
+              Try an example <ArrowRight aria-hidden="true" />
+            </a>
           </div>
         </section>
         <section className="landing-guide" aria-label="Getting started">
