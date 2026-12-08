@@ -158,9 +158,17 @@ func (cached *cachedModel) normalizedRendering(out EvaluatedView, selected []*sy
 	// Keep complete semantic labels in the bridge; our renderer owns presentation.
 	shown := view.Shown{}
 	for _, element := range view.Elements() {
-		shown[element] = true
+		// Annotation notes are outside the browser's structural contract.
+		shown[element] = element != view.ElementAnnotations
 	}
+	// An unset native set defaults to showing annotations; state ours instead.
+	rendering = rendering.Clone()
+	rendering.Shown = view.Shown{}
 	data := rendering.DataWith(view.Options{Ports: view.PortsFull, Show: shown})
+	// Outline shapes are native presentation; the browser renderer owns its own.
+	for i := range data.Nodes {
+		data.Nodes[i].Shape = ""
+	}
 	legacyIDs := map[string]string{}
 	// Exploration and trees retain declaration ownership. Authored structural
 	// views retain native effective structural occurrences; inherited attributes
@@ -304,7 +312,7 @@ func (cached *cachedModel) normalizedRendering(out EvaluatedView, selected []*sy
 			}
 		}
 	}
-	out.Artifact, err = marshalRenderView(cached, data)
+	out.Artifact, err = marshalRenderView(cached, data, "")
 	if err != nil {
 		return nil, err
 	}

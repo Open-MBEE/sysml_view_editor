@@ -9,7 +9,7 @@ import (
 
 // listDocuments resolves document definitions in the cached model.
 func (s *Server) listDocuments(ctx context.Context, params []byte) ([]byte, error) {
-	body, err := s.engine.Call(ctx, "ListDocuments", params)
+	body, err := s.engine.Call(ctx, "StudioListDocuments", params)
 	if err == nil {
 		s.touchRequest(params)
 	}
@@ -19,7 +19,7 @@ func (s *Server) listDocuments(ctx context.Context, params []byte) ([]byte, erro
 // renderDocument validates the same cached revision before rendering a
 // document from it, as evaluateView does for named views.
 func (s *Server) renderDocument(ctx context.Context, params []byte) ([]byte, error) {
-	var req engine.JRenderDocumentRequest
+	var req engine.JStudioRenderDocumentRequest
 	if err := json.Unmarshal(params, &req); err != nil {
 		return nil, err
 	}
@@ -59,7 +59,7 @@ func (s *Server) renderDocument(ctx context.Context, params []byte) ([]byte, err
 			})
 		}
 	}
-	body, err = s.engine.Call(ctx, "RenderDocument", params)
+	body, err = s.engine.Call(ctx, "StudioRenderDocument", params)
 	if err == nil {
 		s.touchRequest(params)
 	}

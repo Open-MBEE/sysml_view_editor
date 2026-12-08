@@ -119,7 +119,7 @@ func studioDocumentServer(t *testing.T, content string) (call, direct studioCall
 
 func TestStudioListDocuments(t *testing.T) {
 	call, _, hash := studioDocumentServer(t, studioDocumentModel)
-	result, err := call("ListDocuments", map[string]any{"modelHash": hash})
+	result, err := call("StudioListDocuments", map[string]any{"modelHash": hash})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -146,7 +146,7 @@ func TestStudioListDocuments(t *testing.T) {
 
 func TestStudioRenderDocumentHTML(t *testing.T) {
 	call, _, hash := studioDocumentServer(t, studioDocumentModel)
-	result, err := call("RenderDocument", map[string]any{"modelHash": hash, "document": "Demo::Report", "form": "html"})
+	result, err := call("StudioRenderDocument", map[string]any{"modelHash": hash, "document": "Demo::Report", "form": "html"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -209,7 +209,7 @@ func TestStudioRenderDocumentHTML(t *testing.T) {
 
 func TestStudioRenderDocumentMarkdown(t *testing.T) {
 	call, _, hash := studioDocumentServer(t, studioDocumentModel)
-	result, err := call("RenderDocument", map[string]any{"modelHash": hash, "document": "Demo::Report", "form": "markdown"})
+	result, err := call("StudioRenderDocument", map[string]any{"modelHash": hash, "document": "Demo::Report", "form": "markdown"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -229,16 +229,16 @@ func TestStudioRenderDocumentMarkdown(t *testing.T) {
 
 func TestStudioRenderDocumentUnknown(t *testing.T) {
 	call, _, hash := studioDocumentServer(t, studioDocumentModel)
-	if _, err := call("RenderDocument", map[string]any{"modelHash": hash, "document": "Demo::Missing", "form": "html"}); err == nil || !strings.Contains(err.Error(), "document not found: Demo::Missing") {
+	if _, err := call("StudioRenderDocument", map[string]any{"modelHash": hash, "document": "Demo::Missing", "form": "html"}); err == nil || !strings.Contains(err.Error(), "document not found: Demo::Missing") {
 		t.Fatalf("Expected a not-found error, got %v", err)
 	}
-	if _, err := call("RenderDocument", map[string]any{"modelHash": hash, "document": "Demo::Report", "form": "pdf"}); err == nil || !strings.Contains(err.Error(), "unknown document form") {
+	if _, err := call("StudioRenderDocument", map[string]any{"modelHash": hash, "document": "Demo::Report", "form": "pdf"}); err == nil || !strings.Contains(err.Error(), "unknown document form") {
 		t.Fatalf("Expected a form error, got %v", err)
 	}
-	if _, err := call("RenderDocument", map[string]any{"modelHash": "stale", "document": "Demo::Report", "form": "html"}); err == nil || !strings.Contains(err.Error(), "model not found") {
+	if _, err := call("StudioRenderDocument", map[string]any{"modelHash": "stale", "document": "Demo::Report", "form": "html"}); err == nil || !strings.Contains(err.Error(), "model not found") {
 		t.Fatalf("Expected a stale-model error, got %v", err)
 	}
-	result, err := call("RenderDocument", map[string]any{"modelHash": hash, "document": "Demo::vehicle", "form": "html"})
+	result, err := call("StudioRenderDocument", map[string]any{"modelHash": hash, "document": "Demo::vehicle", "form": "html"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -250,13 +250,13 @@ func TestStudioRenderDocumentUnknown(t *testing.T) {
 
 func TestStudioRenderDocumentPlanningError(t *testing.T) {
 	call, direct, hash := studioDocumentServer(t, studioBrokenDocumentModel)
-	listed, err := call("ListDocuments", map[string]any{"modelHash": hash})
+	listed, err := call("StudioListDocuments", map[string]any{"modelHash": hash})
 	if err != nil || len(listed["documents"].([]any)) != 1 {
 		t.Fatalf("An unplannable document is still listed: %v %v", listed, err)
 	}
 	// The pinned checks report the planning failure as a model diagnostic, so
 	// the validated surface refuses the revision before planning.
-	gated, err := call("RenderDocument", map[string]any{"modelHash": hash, "document": "Demo::Broken", "form": "html"})
+	gated, err := call("StudioRenderDocument", map[string]any{"modelHash": hash, "document": "Demo::Broken", "form": "html"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -264,7 +264,7 @@ func TestStudioRenderDocumentPlanningError(t *testing.T) {
 		t.Fatalf("Validation must gate rendering: %v", gated)
 	}
 	// The bridge itself types the planning failure for the diagnostics surface.
-	result, err := direct("RenderDocument", map[string]any{"modelHash": hash, "document": "Demo::Broken", "form": "html"})
+	result, err := direct("StudioRenderDocument", map[string]any{"modelHash": hash, "document": "Demo::Broken", "form": "html"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -292,7 +292,7 @@ func TestStudioRenderDocumentInvalidModel(t *testing.T) {
 	}
 	part p : Missing;
 }`)
-	result, err := call("RenderDocument", map[string]any{"modelHash": hash, "document": "Broken::Report"})
+	result, err := call("StudioRenderDocument", map[string]any{"modelHash": hash, "document": "Broken::Report"})
 	if err != nil {
 		t.Fatal(err)
 	}
