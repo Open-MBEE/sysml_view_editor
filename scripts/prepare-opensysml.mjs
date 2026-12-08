@@ -254,6 +254,11 @@ const env = {
   GOPATH: resolve(cache, 'go-path'),
   GOMODCACHE: resolve(cache, 'go-modules'),
 };
+execFileSync(go, ['generate', './internal/workspace/libs'], {
+  cwd: source,
+  env,
+  stdio: 'inherit',
+});
 execFileSync(
   go,
   ['test', './internal/frontend/combined', './internal/frontend/engine'],
