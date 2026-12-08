@@ -121,14 +121,17 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
         seen = new Set<string>();
       while (pending.length) {
         const item = pending.shift()!;
-        if (seen.has(item.id) || item.id.endsWith('::')) continue;
+        if (
+          seen.has(item.id) ||
+          item.id.endsWith('::') ||
+          !isDeclaredMemberId(item.id, item.ownerId)
+        )
+          continue;
         const { symbol } = call<{ symbol?: EngineSymbol }>('GetSymbol', {
           modelHash: parsed.modelHash,
           symbolId: item.id,
         });
         if (!symbol) throw new Error('The engine omitted a declaration.');
-        // The engine lists anonymous members (documentation, successions,
-        // connector ends) under positional ids; they are not declarations.
         if (!symbol.name) continue;
         if (seen.size >= 2000)
           throw new Error(
@@ -164,3 +167,4 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
   }
 };
 import { readSemanticRequest } from '../workers/schema';
+import { isDeclaredMemberId } from './declarations';
