@@ -9,6 +9,13 @@ describe('isDeclaredMemberId', () => {
     expect(isDeclaredMemberId('Pkg::Part::port', 'Pkg::Part')).toBe(true);
   });
 
+  it('keeps declared names that start with an at sign', () => {
+    expect(isDeclaredMemberId('Pkg::@top', 'Pkg')).toBe(true);
+    expect(isDeclaredMemberId('Pkg::Part::@pump', 'Pkg::Part')).toBe(true);
+    expect(isDeclaredMemberId("Pkg::Part::'@0'", 'Pkg::Part')).toBe(true);
+    expect(isDeclaredMemberId('@top', null)).toBe(true);
+  });
+
   it('drops unnamed members listed under positional ids', () => {
     expect(isDeclaredMemberId('Pkg::Part::@0', 'Pkg::Part')).toBe(false);
     expect(isDeclaredMemberId('@0', null)).toBe(false);
