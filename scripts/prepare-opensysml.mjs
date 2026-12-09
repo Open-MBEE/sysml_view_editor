@@ -41,7 +41,8 @@ const patchHash = digest(
   ),
 );
 const destination = resolve(root, 'static/vendor/opensysml');
-const cache = resolve(root, 'sandbox/opensysml-develop');
+// One cache per pin, so a repin never meets another pin's archive or tree.
+const cache = resolve(root, 'sandbox/opensysml-' + commit.slice(0, 10));
 try {
   const stamp = JSON.parse(
     await readFile(resolve(destination, 'provenance.json'), 'utf8'),
