@@ -9,7 +9,7 @@ license. Application code and legacy repository structure were not imported whol
 
 OpenSysML engine source:
 https://github.com/Open-MBEE/OpenSysML
-Pinned source: f8590465f898c9803524fd437526c5577f259dac (develop, 3075 commits after 0.13.0)
+Pinned source: 45eb8c5f8d7c3e3f4539b1f21fb9eeaa9dd1e26d (develop, 3216 commits after 0.13.0)
 Apache-2.0. Local bridge overlays are maintained in engine-bridge/opensysml/.
 
 SysML Toolkit:

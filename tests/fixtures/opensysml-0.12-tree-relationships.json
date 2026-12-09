@@ -83,19 +83,19 @@
       "declaration": "requirements.sysml@1235:15"
     },
     {
-      "kind": "subsetting",
+      "kind": "reference subsetting",
       "from": "requirements.sysml@1306:58",
       "to": "TraceRequirements::excludedCapacity",
       "declaration": ""
     },
     {
-      "kind": "subsetting",
+      "kind": "reference subsetting",
       "from": "requirements.sysml@1369:71",
       "to": "TraceRequirements::leftSpecification::leftCapacity",
       "declaration": ""
     },
     {
-      "kind": "subsetting",
+      "kind": "reference subsetting",
       "from": "requirements.sysml@1445:74",
       "to": "TraceRequirements::rightSpecification::rightCapacity",
       "declaration": ""

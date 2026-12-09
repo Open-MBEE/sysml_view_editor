@@ -118,6 +118,17 @@ it('distinguishes native direct ownership, via-type features, typing and negated
     'owned feature (via type)',
   );
   expect(requirementEdgeLabel(edge)).toBe('composition');
+  expect(
+    requirementEdgeLabel({
+      ...edge,
+      kind: 'reference',
+      ownership: 'via-type',
+      label: '«subject» tank',
+    }),
+  ).toBe('«subject» tank');
+  expect(
+    requirementEdgeLabel({ ...edge, kind: 'reference', ownership: 'via-type' }),
+  ).toBe('reference (via type)');
   expect(requirementEdgeLabel({ ...edge, kind: 'typing' })).toBe('typed by');
   expect(
     requirementEdgeLabel({ ...edge, kind: 'satisfy', negated: true }),

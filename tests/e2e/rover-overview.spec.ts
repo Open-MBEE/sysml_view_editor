@@ -41,7 +41,7 @@ test('rover project overview accepts exact correspondence and preserves all proj
     'RoverTypes',
     'RoverViews',
   ]);
-  expect(overview.artifact?.nodes).toHaveLength(194);
+  expect(overview.artifact?.nodes).toHaveLength(195);
   expect(overview.artifact?.edges).toHaveLength(134);
   expect(overview.diagnostics).toContain(
     'Exploration omitted 8 relationships without exact source locations.',
