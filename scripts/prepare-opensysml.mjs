@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const commit = '45eb8c5f8d7c3e3f4539b1f21fb9eeaa9dd1e26d';
+const commit = 'aa45b3d8e9c48bc3ac96ee796d8d8bd4c9689ff3';
 const archiveHash =
-  '6b83006299668225aa7ba132ff3e7b3027659bb00ad7c3a0c38a49db7c77c75b';
+  '4024b2f81d600d50863840bd6195f055039fcbc30cb343f93e863a05d5a0f002';
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const overlays = [
   'evaluate_view.go',
@@ -273,7 +273,7 @@ execFileSync(
     '-buildvcs=false',
     '-trimpath',
     '-ldflags',
-    `-X main.Version=v0.13.0-3216-g45eb8c5f8d -X main.Commit=${commit}`,
+    `-X main.Version=v0.13.0-3591-gaa45b3d8e9 -X main.Commit=${commit}`,
     '-o',
     resolve(destination, 'sysml-wasm.wasm'),
     './cmd/sysml-wasm',
