@@ -61,7 +61,7 @@ func studioFramePlacement(rt *runtime.Context, cached *cachedModel, frame *runti
 	}
 	var scale [3]float64
 	for i, axis := range parent.Axes {
-		term := unitTermToProto(axis.Term)
+		term := unitTermToProto(axis.Term, cached.Index)
 		if len(term.Factors) != 1 || term.Factors[0].UnitId != "SI::metre" || float64(term.Factors[0].Exponent) != 1 || float64(term.ScaleDen) <= 0 {
 			return nil, fmt.Errorf("coordinate-frame axes must be resolved length units")
 		}

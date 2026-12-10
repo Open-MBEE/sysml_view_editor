@@ -542,7 +542,7 @@ func (c *cachedModel) sourceValues(out *EvaluatedView, declarations map[string]*
 			}
 			owners = append(owners, next)
 		}
-		if sym.Kind.IsAttributeLike() {
+		if sourceAttributeLike(sym) {
 			a := c.sourceAttribute(sym, nil, ref.Context, effects)
 			if valid && len(owners) > 0 {
 				a = c.sourceAttribute(sym, owners[:len(owners)-1], ref.Context, effects)
@@ -564,7 +564,7 @@ func (c *cachedModel) sourceValues(out *EvaluatedView, declarations map[string]*
 		}
 		attributes := []SourceAttribute{}
 		for _, member := range m.MembersOf(effectiveOwner) {
-			if !member.Kind.IsAttributeLike() || c.Index.IsLibraryDocument(member.DocName) {
+			if !sourceAttributeLike(member) || c.Index.IsLibraryDocument(member.DocName) {
 				continue
 			}
 			context := append(append([]string{}, ref.Context...), originKey(member.Origin()))
@@ -589,4 +589,12 @@ func (c *cachedModel) sourceValues(out *EvaluatedView, declarations map[string]*
 	artifact["nodes"] = encoded
 	out.Artifact, err = json.Marshal(artifact)
 	return err
+}
+
+// A subject is a reference usage in the engine but not a declared attribute.
+func sourceAttributeLike(sym *symbols.Symbol) bool {
+	if _, subject := sym.Decl.(*ast.SubjectMember); subject {
+		return false
+	}
+	return sym.Kind.IsAttributeLike()
 }

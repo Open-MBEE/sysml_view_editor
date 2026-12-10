@@ -274,9 +274,11 @@ test('invalidates reordered usage mappings instead of lending another usage its 
     reordered,
   );
   await page.getByRole('button', { name: 'Apply source', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText(
-    '4 saved positions were arranged again',
-  );
+  await expect(
+    page
+      .getByRole('status')
+      .filter({ hasText: '4 saved positions were arranged again' }),
+  ).toBeVisible();
   const after = (await downloadProject(page)).bundle;
   expect(after.documents[0]!.text).toBe(reordered);
   expect(semanticPositions(after, evaluations)).toEqual(retained);

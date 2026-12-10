@@ -12,7 +12,7 @@ import (
 	"github.com/Open-MBEE/OpenSysML/internal/ir/view"
 	"github.com/Open-MBEE/OpenSysML/internal/semantic/symbols"
 	"github.com/Open-MBEE/OpenSysML/internal/syntax/source"
-	"github.com/Open-MBEE/OpenSysML/internal/workspace/model"
+	"github.com/Open-MBEE/OpenSysML/internal/doc/docset"
 )
 
 // JListDocumentsRequest names the cached model whose document definitions are
@@ -21,10 +21,10 @@ type JListDocumentsRequest struct {
 	ModelHash string `json:"modelHash,omitempty"`
 }
 
-// JRenderDocumentRequest mirrors the protojson field names of the upstream
+// JStudioRenderDocumentRequest mirrors the protojson field names of the upstream
 // RenderDocument RPC (model hash, document name, form) so the local bridge can
 // be replaced by that RPC without changing the browser contract.
-type JRenderDocumentRequest struct {
+type JStudioRenderDocumentRequest struct {
 	ModelHash string `json:"modelHash,omitempty"`
 	Document  string `json:"document,omitempty"`
 	Form      string `json:"form,omitempty"`
@@ -107,7 +107,7 @@ func (e *Engine) listDocuments(req *JListDocumentsRequest) ([]byte, error) {
 	typed := cached.typedModel()
 	out := DocumentList{SchemaVersion: 1, ModelHash: req.ModelHash, Documents: []DocumentDefinition{}}
 	for _, doc := range cached.Index.WorkspaceDocuments() {
-		for _, sym := range model.DeclaredDocumentDefinitions(cached.Index, typed, cached.Index.DocumentRoot(doc)) {
+		for _, sym := range docset.Definitions(cached.Index, typed, cached.Index.DocumentRoot(doc)) {
 			out.Documents = append(out.Documents, DocumentDefinition{
 				QualifiedName: cached.Index.GetFQN(sym),
 				Name:          sym.Name,
@@ -126,7 +126,7 @@ func (e *Engine) listDocuments(req *JListDocumentsRequest) ([]byte, error) {
 // Markdown. Typed planning, evaluation and rendering failures are reported in
 // the envelope rather than as transport errors so the browser can place them
 // in its diagnostics surface.
-func (e *Engine) renderDocument(req *JRenderDocumentRequest) ([]byte, error) {
+func (e *Engine) studioRenderDocument(req *JStudioRenderDocumentRequest) ([]byte, error) {
 	cached, ok := e.get(req.ModelHash)
 	if !ok {
 		return nil, statusErrorf(codeNotFound, msgModelNotFound, req.ModelHash)
@@ -198,7 +198,7 @@ func (e *Engine) renderDocument(req *JRenderDocumentRequest) ([]byte, error) {
 	}
 	document, err := docir.EvaluateLinked(
 		plan,
-		model.SiblingDocumentPlans(cached.Index, typed, cached.resolver, sym),
+		docset.SiblingPlans(cached.Index, typed, cached.resolver, sym),
 		queries,
 		queryexec.Options{},
 		cached.sourceText(),

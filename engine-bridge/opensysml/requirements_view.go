@@ -89,16 +89,25 @@ func (m *cachedModel) requirementNotation(raw json.RawMessage, data view.Data, s
 		item := edge{JRenderEdge: base.Edges[i]}
 		sym := declarations[originKey(native.Origin)]
 		if sym != nil {
-			if usage, ok := sym.Decl.(*ast.Usage); ok {
+			ownership := func() {
+				item.Ownership = "via-type"
+				if origins[item.To] == originKey(native.Origin) {
+					item.Ownership = "direct"
+				}
+			}
+			switch decl := sym.Decl.(type) {
+			case *ast.Usage:
 				switch item.Kind {
 				case "satisfy":
-					negated, asserted := usage.IsNegated, usage.PrefixKeyword == "assert"
+					negated, asserted := decl.IsNegated, decl.PrefixKeyword == "assert"
 					item.Negated, item.Asserted = &negated, &asserted
 				case "composition", "reference":
-					item.Ownership = "via-type"
-					if origins[item.To] == originKey(native.Origin) {
-						item.Ownership = "direct"
-					}
+					ownership()
+				}
+			case *ast.SubjectMember:
+				// The native graph joins a requirement to its subject's type.
+				if item.Kind == "reference" {
+					ownership()
 				}
 			}
 		}
