@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 
 export default [
   {
-    ignores: ['build/', 'sandbox/', 'static/', 'engine-bridge/'],
+    ignores: ['.vercel/', 'build/', 'sandbox/', 'static/', 'engine-bridge/'],
   },
   {
     files: ['**/*.{ts,tsx,js,mjs}'],
