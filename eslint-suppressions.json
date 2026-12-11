@@ -1,0 +1,238 @@
+{
+  "src/lib/engines/opensysml/semantic.worker.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/engines/toolkit/language-normalize.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/ui/AppearanceSettings.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/diagrams/Diagram.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/diagrams/DiagramTargetControls.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/diagrams/ExplorationScopePicker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/diagrams/StructureNode.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/diagrams/exploration.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/diagrams/overview-routing.test.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/diagrams/overview-routing.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/diagrams/structure.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/documents/DocumentPane.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/lib/workbench/entry/Application.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/explorer/ExplorerSection.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/explorer/ModelTree.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/explorer/model-tree.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/properties/Properties.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/recovery/RecoveryControls.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/lib/workbench/recovery/manager.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/requirements/RequirementsPanel.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/shell/EditorTour.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/shell/Workbench.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 5
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 6
+    }
+  },
+  "src/lib/workbench/shell/WorkbenchDialogs.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/shell/WorkbenchPanels.tsx": {
+    "max-lines-per-function": {
+      "count": 2
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 3
+    },
+    "react-hooks/refs": {
+      "count": 6
+    }
+  },
+  "src/lib/workbench/shell/WorkspaceOpener.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/source/SourceEditor.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/source/assistance.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/workbench/source/sysml-language.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/workspace/createWorkspace.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/workspace/editing/index.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/workspace/editing/structure.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/workspace/exploration/index.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/workspace/views/reconciliation.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "tests/e2e/support.ts": {
+    "complexity": {
+      "count": 1
+    }
+  }
+}
