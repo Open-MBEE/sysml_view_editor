@@ -207,7 +207,7 @@ Functional checks can use installed Chrome with `PLAYWRIGHT_BROWSER_CHANNEL=chro
 
 Production hosting must serve `index.html` for direct `/app` navigation while retaining normal asset paths; use the SPA fallback for your hosting provider. `/app/?example=1` is canonicalized to `/app` before the explicitly requested example opens, and reload does not repeat that opening action.
 
-For example changes, run `npm run test:examples`; use `npm run examples:index` after updating the catalog. `npm run format` formats owned source and docs; `npm run lint` checks formatting and architectural imports. Keep temporary files, reports and captures under ignored `sandbox/`.
+For example changes, run `npm run test:examples`; use `npm run examples:index` after updating the catalog. `npm run format` formats owned source and docs; `npm run lint` checks formatting, the ESLint React hooks and complexity rules, and architectural imports. Existing violations are recorded in `eslint-suppressions.json`; remove entries with `npx eslint . --prune-suppressions` as the code is fixed rather than adding new ones. Keep temporary files, reports and captures under ignored `sandbox/`.
 
 ## Documentation
 
