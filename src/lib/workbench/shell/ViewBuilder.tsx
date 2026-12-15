@@ -10,6 +10,7 @@ import type { ModelElement, ModelSnapshot } from '$lib/workspace/project';
 import { maxExposures } from '$lib/workspace/editing';
 import {
   exposures,
+  isViewSubject,
   viewDeclaration,
   viewProblem,
   type ViewCommand,
@@ -18,7 +19,7 @@ import {
 
 function initialView(model: ModelSnapshot, selected?: ModelElement) {
   const subject =
-    selected && !['viewDef', 'viewUsage'].includes(selected.kind)
+    selected && isViewSubject(selected)
       ? selected
       : model.elements.find((item) => item.kind === 'package');
   let owner = subject;
@@ -84,9 +85,7 @@ export function ViewBuilder({
         ...initialView(model, selected),
       },
   );
-  const subjects = model.elements.filter(
-    (item) => !['viewDef', 'viewUsage'].includes(item.kind),
-  );
+  const subjects = model.elements.filter(isViewSubject);
   const rows = exposures(command);
   function updateRows(next: Exposure[]) {
     const [first, ...additional] = next;

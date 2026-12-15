@@ -1,4 +1,4 @@
-import type { ModelSnapshot } from '../project';
+import type { ModelElement, ModelSnapshot } from '../project';
 import type { EvaluatedView } from '../views';
 import type { SemanticCommand } from './index';
 import type { Splice } from './evidence';
@@ -24,6 +24,10 @@ export function exposures(command: ViewCommand): Exposure[] {
   ];
 }
 
+export function isViewSubject(element: ModelElement) {
+  return element.kind !== 'viewDef' && element.kind !== 'viewUsage';
+}
+
 export function viewProblem(model: ModelSnapshot, command: ViewCommand) {
   if (!/^[A-Za-z_]\w*$/.test(command.name))
     return 'Use a simple SysML identifier for the view name.';
@@ -43,7 +47,7 @@ export function viewProblem(model: ModelSnapshot, command: ViewCommand) {
   const seen = new Set<string>();
   for (const { subject, scope } of exposures(command)) {
     const target = elements.get(subject);
-    if (!target || ['viewDef', 'viewUsage'].includes(target.kind))
+    if (!target || !isViewSubject(target))
       return 'Choose an existing model subject.';
     if (
       ![command.owner, subject].every((id) =>

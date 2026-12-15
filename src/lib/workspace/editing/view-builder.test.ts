@@ -65,6 +65,21 @@ it('rejects collisions, duplicate exposures, missing owners and unsupported filt
   ).toBeUndefined();
 });
 
+it('rejects both view definitions and view usages in additional exposures', () => {
+  for (const kind of ['viewDef', 'viewUsage']) {
+    const view = { id: 'P::Existing', name: 'Existing', kind, ownerId: 'P' };
+    expect(
+      viewProblem(
+        { ...model, elements: [...model.elements, view] },
+        {
+          ...command,
+          additional: [{ scope: 'subject', subject: view.id }],
+        },
+      ),
+    ).toBe('Choose an existing model subject.');
+  }
+});
+
 it('checks the exact insertion, including the promoted-package case', () => {
   const spec: ViewCommand = {
     ...command,
