@@ -3,6 +3,11 @@ import {
   test,
   expect,
   ready,
+  startExample,
+  diagramSymbol,
+  moveNode,
+  semanticPositions,
+  expectRenderedPositions,
   namedViewButton,
   downloadProject,
   fillSource,
@@ -91,7 +96,23 @@ test('builds a filtered multi-exposure view and reviews actual membership before
     mimeType: 'text/plain',
     buffer: Buffer.from(text),
   });
-  await namedViewButton(page, 'ScopeViews::tree').click();
+  const tree = 'ScopeViews::tree';
+  await namedViewButton(page, tree).click();
+  const wheel = () =>
+    evaluations
+      .findLast((e) => e.view === tree)
+      ?.correspondence.find(
+        (link) => link.subject.qualifiedName === 'ScopeDemo::Sat::b',
+      );
+  await expect.poll(wheel).toBeDefined();
+  await moveNode(page, diagramSymbol(page, wheel()!.symbol));
+  const before = (await downloadProject(page)).bundle;
+  const positions = semanticPositions(before, evaluations);
+  const usage = 'ScopeDemo::Sat::b';
+  expect(
+    positions[JSON.stringify([tree, usage, ['ScopeDemo::Sat', usage]])],
+  ).toBeDefined();
+  await expectRenderedPositions(page, before, tree);
   await page.getByRole('button', { name: 'New view', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('View name').fill('SatReview');
@@ -161,6 +182,8 @@ test('builds a filtered multi-exposure view and reviews actual membership before
   expect((await downloadProject(page)).bundle.documents).toEqual(
     after.documents,
   );
+  await page.reload();
+  await startExample(page);
   const previous = evaluations.length;
   await page.locator('input[type=file]').setInputFiles({
     name: 'reopened.sysml-project.json',
@@ -177,6 +200,14 @@ test('builds a filtered multi-exposure view and reviews actual membership before
         .sort(),
     )
     .toEqual(members);
+  await namedViewButton(page, tree).click();
+  await expect(namedViewButton(page, tree)).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  const reopened = (await downloadProject(page)).bundle;
+  expect(semanticPositions(reopened, evaluations)).toEqual(positions);
+  await expectRenderedPositions(page, reopened, tree);
 });
 
 test('previews recursive membership with and without connections without writing a draft', async ({
@@ -231,3 +262,40 @@ test('previews recursive membership with and without connections without writing
   expect(bundle.documents).toEqual([{ name: 'drive.sysml', text: source }]);
   expect(bundle.drafts).toEqual(bundle.documents);
 });
+
+for (const [family, subject, kind] of [
+  ['ActionFlowView', 'CompressorBehavior::CompressAir', 'action'],
+  ['StateTransitionView', 'CompressorBehavior::OperatingMode', 'state'],
+] as const) {
+  test(`@critical creates and opens a reviewed ${family}`, async ({ page }) => {
+    const evaluations = await observeEvaluations(page);
+    await ready(page);
+    await page.getByRole('button', { name: 'New view', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    const name = kind + 'Review';
+    const id = 'CompressorViews::' + name;
+    await dialog.getByLabel('View name').fill(name);
+    await dialog.getByLabel('Source package').selectOption('CompressorViews');
+    await dialog.getByLabel('Representation').selectOption(family);
+    await dialog.getByLabel('Show', { exact: true }).selectOption(subject);
+    await dialog.getByRole('button', { name: 'Review source' }).click();
+    await expect(dialog.getByLabel('Selected subjects')).toHaveText('1');
+    await expect(dialog.getByText(subject, { exact: true })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Apply change' }).click();
+    await expect(namedViewButton(page, id)).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    const result = evaluations.findLast((e) => e.view === id);
+    expect(result?.selected?.map((s) => s.qualifiedName)).toEqual([subject]);
+    expect(result?.artifact?.kind).toBe(kind);
+    const { bundle } = await downloadProject(page);
+    const source = bundle.documents.find(
+      (doc) => doc.name === 'views.sysml',
+    )!.text;
+    expect(source.replace(/\s+/g, ' ')).toContain(
+      `view ${name} : StandardViewDefinitions::${family} { expose ${subject}; }`,
+    );
+    expect(bundle.drafts).toEqual(bundle.documents);
+  });
+}
