@@ -27,6 +27,11 @@ import {
 } from './editing';
 import { serializeProject, type ProjectBundle } from './persistence';
 import { validateEvaluation, type EvaluatedView, type Point } from './views';
+import {
+  viewProblem,
+  verifyViewEdit,
+  checkViewResult,
+} from './editing/view-builder';
 import { createHistory } from './history';
 import {
   verifyTransformation,
@@ -467,6 +472,10 @@ export function createWorkspace(dependencies: {
       const captured = immutable(structuredClone(readSemanticCommand(command)));
       const { token, signal } = begin();
       try {
+        if (captured.kind === 'createView') {
+          const problem = viewProblem(before.model, captured);
+          if (problem) throw new Error(problem);
+        }
         validateCreation(before.model, captured);
         if (captured.kind === 'connectPorts') {
           const view = validateEvaluation(
@@ -505,9 +514,28 @@ export function createWorkspace(dependencies: {
           )
         )
           throw new Error('A semantic command changed project membership.');
+        if (captured.kind === 'createView')
+          verifyViewEdit(captured, transformed.evidence.splices[0]!);
         const model = await parse(documents, signal);
         current(token);
         checkPostconditions(before.model, model, captured);
+        let viewPreview: EvaluatedView | undefined;
+        if (captured.kind === 'createView') {
+          const id = captured.owner + '::' + captured.name;
+          viewPreview = validateEvaluation(
+            await dependencies.semantic.evaluate(
+              documents,
+              model.modelHash,
+              id,
+              signal,
+            ),
+            model.modelHash,
+            id,
+            documents,
+          );
+          current(token);
+          checkViewResult(captured, viewPreview);
+        }
         if (captured.kind === 'connectPorts') {
           const view = validateEvaluation(
             await dependencies.semantic.evaluate(
@@ -536,6 +564,7 @@ export function createWorkspace(dependencies: {
           id: String(++proposalSequence),
           baseRevision,
           command: captured,
+          ...(viewPreview ? { viewPreview } : {}),
           documents,
           snapshot: model,
           presentations: layout.presentations,

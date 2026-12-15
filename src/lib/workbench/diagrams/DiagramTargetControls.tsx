@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { SquarePlus, Cable } from 'lucide-react';
 import { Button } from '$lib/ui/primitives/button';
 import {
@@ -9,6 +9,13 @@ import type { ExplorationRequest } from '$lib/workspace/exploration';
 import type { ModelElement } from '$lib/workspace/project';
 import type { EvaluatedView } from '$lib/workspace/views';
 import { ExplorationScopePicker } from './ExplorationScopePicker';
+const representationLabels: Readonly<Record<string, string>> = {
+  interconnection: 'Structure',
+  requirement: 'Requirements',
+  action: 'Mission flow',
+  state: 'Operating states',
+  tree: 'Overview tree',
+};
 interface Props {
   active: boolean;
   exploration?: ExplorationRequest;
@@ -21,6 +28,7 @@ interface Props {
   view: EvaluatedView | null;
   busy: boolean;
   disabled: boolean;
+  scopeControl: (label?: string) => ReactNode;
   onCreatePart: () => void;
   onConnectPorts: () => void;
 }
@@ -33,6 +41,7 @@ export function DiagramTargetControls({
   view,
   busy,
   disabled,
+  scopeControl,
   onCreatePart,
   onConnectPorts,
 }: Props) {
@@ -108,23 +117,12 @@ export function DiagramTargetControls({
         )}
         {!exploration && (
           <div className="diagram-context-meta">
-            {view?.artifact && (
-              <span className="diagram-representation">
-                {view.artifact.kind === 'interconnection'
-                  ? 'Structure'
-                  : view.artifact.kind === 'requirement'
-                    ? 'Requirements'
-                    : view.artifact.kind === 'action'
-                      ? 'Mission flow'
-                      : view.artifact.kind === 'state'
-                        ? 'Operating states'
-                        : view.artifact.kind === 'tree'
-                          ? exploration
-                            ? 'Ownership overview'
-                            : 'Overview tree'
-                          : 'Named view'}
-              </span>
-            )}
+            {view &&
+              scopeControl(
+                view.artifact
+                  ? (representationLabels[view.artifact.kind] ?? 'Named view')
+                  : 'View scope',
+              )}
           </div>
         )}
       </div>

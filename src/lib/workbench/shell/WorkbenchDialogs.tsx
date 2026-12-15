@@ -1,7 +1,7 @@
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from '$lib/ui/primitives/native-select';
+import { Diagram } from '../diagrams/Diagram';
+import { supportsDiagram } from '../diagrams/supports-diagram';
+import { ViewBuilder } from './ViewBuilder';
+import { ScopeDetails } from '../properties/ViewScope';
 import { Input } from '$lib/ui/primitives/input';
 import { Button } from '$lib/ui/primitives/button';
 import { useState, type RefObject } from 'react';
@@ -29,6 +29,7 @@ export function WorkbenchDialogs({
   onNewProject,
   onAddFile,
   onReviewView,
+  onEditView,
   onAccept,
 }: {
   kind: 'file' | 'project' | 'view' | 'part' | 'connection' | 'proposal' | null;
@@ -44,6 +45,7 @@ export function WorkbenchDialogs({
   onClose: () => void;
   onAddFile: (name: string, text: string) => void;
   onNewProject: (name: string) => void;
+  onEditView: () => void;
   onReviewView: (command: SemanticCommand) => void;
   onAccept: () => void;
 }) {
@@ -73,7 +75,12 @@ export function WorkbenchDialogs({
         <NewProjectForm onClose={onClose} onCreate={onNewProject} />
       )}
       {kind === 'view' && model && (
-        <NewViewForm
+        <ViewBuilder
+          initial={
+            proposal?.command.kind === 'createView'
+              ? proposal.command
+              : undefined
+          }
           model={model}
           selected={selected}
           busy={busy}
@@ -104,10 +111,41 @@ export function WorkbenchDialogs({
       )}
       {kind === 'proposal' && proposal && (
         <>
-          <p>
+          <p
+            tabIndex={proposal.viewPreview ? -1 : undefined}
+            ref={
+              proposal.viewPreview
+                ? (node) => {
+                    node?.focus();
+                  }
+                : undefined
+            }
+          >
             Review the exact source changes. All project sources have been
             validated.
           </p>
+          {proposal.viewPreview && (
+            <ScopeDetails
+              view={proposal.viewPreview}
+              comparison={view}
+              preview={
+                supportsDiagram(proposal.viewPreview) &&
+                proposal.viewPreview.artifact?.nodes.length ? (
+                  <div className="review-diagram">
+                    <Diagram
+                      embedded
+                      view={proposal.viewPreview}
+                      busy={false}
+                      disabled
+                      layoutMode="diagram"
+                      onSelect={() => undefined}
+                      onMove={() => undefined}
+                    />
+                  </div>
+                ) : null
+              }
+            />
+          )}
           {!!proposal.layoutNotices.length && (
             <section aria-label="Layout preservation">
               <h3>Diagram positions</h3>
@@ -153,7 +191,16 @@ export function WorkbenchDialogs({
             <Button variant="ghost" onClick={onClose}>
               Cancel
             </Button>
-            <Button variant="default" onClick={onAccept} autoFocus>
+            {proposal.command.kind === 'createView' && (
+              <Button variant="outline" onClick={onEditView}>
+                Edit view
+              </Button>
+            )}
+            <Button
+              variant="default"
+              onClick={onAccept}
+              autoFocus={!proposal.viewPreview}
+            >
               Apply change
             </Button>
           </div>
@@ -200,118 +247,6 @@ function NewProjectForm({
     </form>
   );
 }
-function initialView(model: ModelSnapshot, selected?: ModelElement) {
-  const subject =
-    selected ?? model.elements.find((item) => item.kind === 'package');
-  let owner = subject;
-  const seen = new Set<string>();
-  while (owner && owner.kind !== 'package' && !seen.has(owner.id)) {
-    seen.add(owner.id);
-    const ownerId = owner.ownerId;
-    owner = model.elements.find((item) => item.id === ownerId);
-  }
-  owner =
-    owner?.kind === 'package'
-      ? owner
-      : model.elements.find((item) => item.kind === 'package');
-  const base = (subject?.name ?? 'Model') + 'View';
-  let name = base,
-    suffix = 2;
-  while (model.elements.some((item) => item.id === owner?.id + '::' + name))
-    name = base + suffix++;
-  return { name, owner: owner?.id ?? '', subject: subject?.id ?? '' };
-}
-function NewViewForm({
-  model,
-  selected,
-  busy,
-  onClose,
-  onReview,
-}: {
-  model: ModelSnapshot;
-  selected?: ModelElement;
-  busy: boolean;
-  onClose: () => void;
-  onReview: (command: SemanticCommand) => void;
-}) {
-  const [seed] = useState(() => initialView(model, selected));
-  const [name, setName] = useState(seed.name),
-    [owner, setOwner] = useState(seed.owner),
-    [subject, setSubject] = useState(seed.subject),
-    [family, setFamily] = useState<'GeneralView' | 'InterconnectionView'>(
-      'GeneralView',
-    );
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        onReview({ kind: 'createView', owner, subject, name, family });
-      }}
-    >
-      <p>Create a named view of existing model content.</p>
-      <label htmlFor="view-name">View name</label>
-      <Input
-        id="view-name"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        required
-      />
-      <label htmlFor="view-subject">Show</label>
-      <NativeSelect
-        id="view-subject"
-        value={subject}
-        onChange={(event) => setSubject(event.target.value)}
-      >
-        {model.elements
-          .filter((item) => !['viewDef', 'viewUsage'].includes(item.kind))
-          .map((item) => (
-            <NativeSelectOption key={item.id} value={item.id}>
-              {item.id}
-            </NativeSelectOption>
-          ))}
-      </NativeSelect>
-      <label htmlFor="view-family">Representation</label>
-      <NativeSelect
-        id="view-family"
-        value={family}
-        onChange={(event) => setFamily(event.target.value as typeof family)}
-      >
-        <NativeSelectOption value="GeneralView">
-          Overview tree
-        </NativeSelectOption>
-        <NativeSelectOption value="InterconnectionView">
-          Structure
-        </NativeSelectOption>
-      </NativeSelect>
-      <details>
-        <summary>Advanced</summary>
-        <label htmlFor="view-owner">Source package</label>
-        <NativeSelect
-          id="view-owner"
-          value={owner}
-          onChange={(event) => setOwner(event.target.value)}
-        >
-          {model.elements
-            .filter((item) => item.kind === 'package')
-            .map((item) => (
-              <NativeSelectOption key={item.id} value={item.id}>
-                {item.id}
-              </NativeSelectOption>
-            ))}
-        </NativeSelect>
-      </details>
-      <div className="dialog-actions">
-        <Button variant="ghost" type="button" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button variant="default" disabled={busy || !owner || !subject}>
-          Review source
-        </Button>
-      </div>
-    </form>
-  );
-}
-
 function AddFileForm({
   onClose,
   onAdd,

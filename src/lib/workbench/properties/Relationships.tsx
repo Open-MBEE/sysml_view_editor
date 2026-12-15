@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { EvaluatedView } from '$lib/workspace/views';
 import { Button } from '$lib/ui/primitives/button';
 
@@ -6,8 +7,10 @@ export function Relationships({
   view,
   symbol,
   onSelect,
+  scopeControl,
 }: {
   view: EvaluatedView | null;
+  scopeControl?: ReactNode;
   symbol?: string;
   onSelect: (symbol: string) => void;
 }) {
@@ -45,6 +48,7 @@ export function Relationships({
       className="inspection-relationships"
       aria-label="Relationships in current view"
     >
+      {scopeControl}
       <p>
         Declared relationships shown in the current view. No execution results
         are reported.
