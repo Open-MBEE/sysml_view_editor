@@ -1,0 +1,19 @@
+# Changelog
+
+This log starts with the December 15, 2026 deployment. It tracks changes on `develop` and verified deployments to the [hosted sandbox](https://openmbee-view-editor.vercel.app/app).
+
+## Pending deployment
+
+<!-- Add new entries here. Move only the changes included in a verified deployment. -->
+
+- Contributors can now track changes on `develop` separately from verified sandbox deployments. The PR template includes a changelog reminder.
+
+## 2026-12-15 — View scope and builder
+
+Deployed [`291f448`](https://github.com/Open-MBEE/sysml_view_editor/commit/291f448b28a8bbd828fd3387d1daec3d1d0ef0f8) from `develop` · [PR #65](https://github.com/Open-MBEE/sysml_view_editor/pull/65)
+
+- **Inspect view scope.** See which subjects a view selects and how many nodes and edges it renders. Search by name or file, filter by namespace and jump to declarations in unchanged files.
+- **Build named views.** Combine multiple subjects, direct members or recursive members in one view. General views also support filters for parts, requirements and packages.
+- **Review before applying.** Compare selected subjects with the open view, inspect the proposed SysML and preview supported diagrams before applying the change.
+
+Verified on the hosted sandbox with browser tests for draft protection, filtered view creation, undo and redo, and saved positions after reopening.

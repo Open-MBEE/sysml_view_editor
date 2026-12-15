@@ -1,3 +1,4 @@
+import { viewRendering } from './view-builder';
 import type { AppliedModel, ModelSnapshot, SourceDocument } from '../project';
 import type { EvaluatedView } from '../views';
 import type { TransformationResult } from './evidence';
@@ -6,6 +7,12 @@ import type { LayoutNotice } from '../views/reconciliation';
 const name = Type.String({ pattern: '^[A-Za-z_]\\w*$' }),
   qualified = Type.String({ pattern: '^[A-Za-z_]\\w*(?:::[A-Za-z_]\\w*)*$' }),
   closed = { additionalProperties: false };
+export const maxExposures = 16;
+const exposureScope = Type.Union([
+  Type.Literal('subject'),
+  Type.Literal('members'),
+  Type.Literal('recursive'),
+]);
 const endpoint = Type.Object({ usage: qualified, port: name }, closed);
 export const SemanticCommandSchema = Type.Union([
   Type.Object(
@@ -37,10 +44,30 @@ export const SemanticCommandSchema = Type.Union([
       kind: Type.Literal('createView'),
       owner: qualified,
       subject: qualified,
+      scope: Type.Optional(exposureScope),
+      additional: Type.Optional(
+        Type.Array(
+          Type.Object({ subject: qualified, scope: exposureScope }, closed),
+          { maxItems: maxExposures - 1 },
+        ),
+      ),
+      filter: Type.Optional(
+        Type.Union([
+          Type.Literal('none'),
+          Type.Literal('parts'),
+          Type.Literal('usages'),
+          Type.Literal('components'),
+          Type.Literal('definitions'),
+          Type.Literal('requirements'),
+          Type.Literal('packages'),
+        ]),
+      ),
       name,
       family: Type.Union([
         Type.Literal('GeneralView'),
         Type.Literal('InterconnectionView'),
+        Type.Literal('ActionFlowView'),
+        Type.Literal('StateTransitionView'),
       ]),
     },
     closed,
@@ -55,6 +82,7 @@ export const readSemanticCommand = validator(
 );
 export interface EditProposal {
   readonly id: string;
+  readonly viewPreview?: EvaluatedView;
   readonly baseRevision: number;
   readonly command: SemanticCommand;
   readonly documents: readonly SourceDocument[];
@@ -86,14 +114,32 @@ export function checkPostconditions(
   after: ModelSnapshot,
   command: SemanticCommand,
 ): void {
-  if (command.kind === 'createPart' || command.kind === 'connectPorts') {
+  if (command.kind !== 'rename') {
+    const expected = {
+      createView: 'viewUsage',
+      createPart: 'partUsage',
+      connectPorts: 'connectionUsage',
+    }[command.kind];
     const id = `${command.owner}::${command.name}`;
     const created = after.elements.filter((item) => item.id === id);
+    const rendering =
+      command.kind === 'createView' ? viewRendering(command) : undefined;
     if (
-      after.elements.length !== before.elements.length + 1 ||
+      rendering &&
+      !after.elements.some(
+        (element) =>
+          element.id === id + '::' + rendering &&
+          element.ownerId === id &&
+          element.kind === 'renderingUsage',
+      )
+    )
+      throw new Error(
+        'The requested view rendering was not created in its owner.',
+      );
+    if (
+      after.elements.length !== before.elements.length + (rendering ? 2 : 1) ||
       created.length !== 1 ||
-      created[0]!.kind !==
-        (command.kind === 'createPart' ? 'partUsage' : 'connectionUsage') ||
+      created[0]!.kind !== expected ||
       created[0]!.ownerId !== command.owner ||
       (command.kind === 'createPart' && created[0]!.typeId !== command.type)
     )
@@ -112,19 +158,6 @@ export function checkPostconditions(
           'Creation changed an unrelated declaration or binding.',
         );
     }
-    return;
-  }
-  if (command.kind === 'createView') {
-    const id = `${command.owner}::${command.name}`;
-    if (
-      !after.elements.some(
-        (item) =>
-          item.id === id &&
-          item.kind === 'viewUsage' &&
-          item.ownerId === command.owner,
-      )
-    )
-      throw new Error('The requested view was not created in its owner.');
     return;
   }
   const target = before.elements.find((item) => item.id === command.target);

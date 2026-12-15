@@ -1,3 +1,4 @@
+import { ViewScopeInspector } from '../properties/ViewScope';
 import type { ExplorationRequest } from '$lib/workspace/exploration';
 import { Button } from '$lib/ui/primitives/button';
 import { ArrowLeft, ArrowRight, House } from 'lucide-react';
@@ -760,6 +761,53 @@ export function Workbench({
     });
     setFocusRange(undefined);
   }
+  function scopeControl(label?: string) {
+    if (
+      dataMode !== 'diagram' ||
+      !state.view ||
+      state.view.modelHash !== state.model?.modelHash ||
+      !state.project
+    )
+      return null;
+    return (
+      <ViewScopeInspector
+        key={state.view.view}
+        label={label}
+        view={state.view}
+        elements={state.model.elements}
+        documents={state.project.documents}
+        drafts={state.project.drafts}
+        busy={state.busy}
+        onSource={showRecordedSource}
+        onSymbol={(symbol) => selectSymbol(symbol, true)}
+        onElement={(item) => {
+          selectElement(item);
+          setTreeSelectionRequest((value) => value + 1);
+          setInspectionRequest((value) => value + 1);
+        }}
+      />
+    );
+  }
+  function showRecordedSource(origin: SourceLocation) {
+    const current = workspace().snapshot();
+    const target =
+      displayedView?.modelHash === current.model?.modelHash
+        ? inspectionSource(
+            origin,
+            current.project?.documents ?? [],
+            current.project?.drafts ?? [],
+          )
+        : undefined;
+    if (!target) {
+      setMessage(
+        'Apply or discard the changed source before opening this declaration.',
+      );
+      return;
+    }
+    setFile(target.file);
+    showSourcePanel();
+    setFocusRange({ ...target, focus: true });
+  }
   function showSourcePanel() {
     setSourceRequest((value) => value + 1);
     if (mode === 'diagram') setMode('split');
@@ -1172,6 +1220,7 @@ export function Workbench({
                       view={displayedView}
                     >
                       <DiagramTargetControls
+                        scopeControl={scopeControl}
                         active={
                           active && !launcherOpen && dataMode === 'diagram'
                         }
@@ -1268,32 +1317,14 @@ export function Workbench({
                   onRename={(name) => void run(() => reviewRename(name))}
                   onCreateView={newView}
                   onSource={revealSource}
-                  onValueSource={(origin) => {
-                    const current = workspace().snapshot();
-                    const target =
-                      displayedView?.modelHash === current.model?.modelHash
-                        ? inspectionSource(
-                            origin,
-                            current.project?.documents ?? [],
-                            current.project?.drafts ?? [],
-                          )
-                        : undefined;
-                    if (!target) {
-                      setMessage(
-                        'Apply or discard the changed source before opening this recorded value.',
-                      );
-                      return;
-                    }
-                    setFile(target.file);
-                    showSourcePanel();
-                    setFocusRange({ ...target, focus: true });
-                  }}
+                  onValueSource={showRecordedSource}
                   onCreatePart={newPart}
                   onConnectPorts={newConnection}
                 />
               }
               relationships={
                 <Relationships
+                  scopeControl={scopeControl()}
                   view={displayedView}
                   symbol={selectedCorrespondence?.symbol}
                   onSelect={selectSymbol}
@@ -1355,6 +1386,11 @@ export function Workbench({
             closeDialog();
           })
         }
+        onEditView={() => {
+          workspace().cancelPending();
+          setError('');
+          setDialog('view');
+        }}
         onReviewView={(command) => void run(() => reviewView(command))}
         onAccept={() => void run(accept)}
       />
