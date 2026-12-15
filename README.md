@@ -107,6 +107,14 @@ Explore the named views **architecture → mission → lifecycle → requirement
 
 [Take the rover tour](examples/inspection-rover/README.md). The launcher offers **New project**, **Open files or project**, and the rover example. The compressor sources remain in the example library for explicit imports and regression coverage.
 
+### Inspect and build a named view
+
+In a named diagram, click its representation label (for example, **Structure** or **Overview tree**), or choose **Inspector → Relationships → View scope**. The inspector separates the subjects selected by OpenSysML from the nodes and edges in its rendering. A single exposed definition can expand into several nodes. Search by qualified name or file, narrow the results by namespace, and select a linked name to inspect it. The file button reveals the declaration when the corresponding source is unchanged.
+
+Choose **New view** in Explorer or **New view of selection** in Properties. Pick a source package, representation and one or more exposures. Use **Subject only** and **Direct members** in separate rows to show a definition and its children. For a general view, choose a filter and check the generated SysML.
+
+**Review source** evaluates the candidate and compares its subjects with the open view when both report qualified names. **Preview diagram** opens a read-only rendering for supported, nonempty results. **Edit view** returns to the controls. **Apply change** commits the reviewed source locally and opens the new view. Cancel leaves the project unchanged.
+
 ### 3. Try graphical authoring
 
 Use **Open** to select both SysML files from [`examples/assembly/`](examples/assembly/), then open `structure`:

@@ -1,3 +1,4 @@
+import { viewDeclaration } from '$lib/workspace/editing/view-builder';
 import type { SemanticCommand } from '$lib/workspace/editing';
 import { sourceDigest } from '$lib/workspace/project';
 import { readTransformationResult } from '$lib/workspace/editing/evidence';
@@ -46,18 +47,10 @@ function operation(command: SemanticCommand): object {
       owner: command.owner,
       text: `connection ${command.name} connect ${command.from.usage}.${command.from.port} to ${command.to.usage}.${command.to.port};`,
     };
-  if (
-    !qualified.test(command.owner) ||
-    !qualified.test(command.subject) ||
-    !['GeneralView', 'InterconnectionView'].includes(command.family)
-  )
-    throw new Error(
-      'Choose a source package, subject and supported view kind.',
-    );
   return {
     op: 'insertMember',
     owner: command.owner,
-    text: `view ${command.name} : StandardViewDefinitions::${command.family} { expose ${command.subject}; }`,
+    text: viewDeclaration(command),
   };
 }
 self.onmessage = async (event: MessageEvent<unknown>) => {
