@@ -29,6 +29,12 @@ Preserve unsupported source constructs, comments and unrelated formatting during
 
 Schemas live with the module that owns the contract. Infer the TypeScript data type from its TypeBox schema. Validate unknown input without coercion; enforce semantic relationships in the workspace. Test malformed and future-version input when changing persisted or transported data.
 
+## Update the changelog
+
+For each change targeting `develop`, add a short bullet under **Pending deployment** in the [changelog](CHANGELOG.md). Describe what changed for users or contributors. Link the PR when its number is available. A PR that only records a deployment needs no pending entry.
+
+After verifying the hosted sandbox, open a documentation PR against `develop`. Move only the bullets included in the deployed commit into a new dated section above the previous deployment. Link the exact deployed commit and summarize the live checks that passed. Leave later changes pending. If multiple deployments happen on one day, give each its own heading and commit link.
+
 ## Review and checks
 
 Start feature and documentation branches from `develop` and target `develop` in a focused pull request. Integration requires passing CI and resolved conversations, with zero mandatory approvals. Promotions to `main` require one code-owner approval plus CI. Follow [the Git Flow workflow](docs/git-workflow.md) for release/hotfix origins, merge-back and tagging. Run `npm run check`, `npm run build` and browser scenarios appropriate to the change. CI runs these checks against the pinned engines; local success is not evidence that hosted CI passed. Include exact results and skipped checks in the PR template. Keep examples, capabilities and setup instructions consistent with behavior.

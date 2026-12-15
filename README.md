@@ -24,6 +24,7 @@
   <a href="#examples">Examples</a> ·
   <a href="#modeling-engines">Modeling engines</a> ·
   <a href="#documentation">Documentation</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a>
 </p>
