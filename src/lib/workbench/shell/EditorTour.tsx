@@ -50,12 +50,13 @@ export function EditorTour() {
     if (!open) return;
     const candidate = document.querySelector<HTMLElement>(steps[index]!.target);
     const visible = candidate && candidate.getClientRects().length > 0;
-    const next = visible ? candidate : trigger.current;
+    const button = trigger.current;
+    const next = visible ? candidate : button;
     anchor.current = next;
     setTarget(next);
-    if (next !== trigger.current) next?.classList.add('tour-highlight');
+    if (next !== button) next?.classList.add('tour-highlight');
     return () => {
-      if (next !== trigger.current) next?.classList.remove('tour-highlight');
+      if (next !== button) next?.classList.remove('tour-highlight');
     };
   }, [open, index]);
   const step = steps[index]!;

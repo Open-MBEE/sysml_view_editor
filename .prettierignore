@@ -6,3 +6,4 @@ static/vendor
 package-lock.json
 LICENSE
 engine-bridge/opensysml
+eslint-suppressions.json

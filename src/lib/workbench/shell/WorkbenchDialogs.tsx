@@ -110,101 +110,14 @@ export function WorkbenchDialogs({
         />
       )}
       {kind === 'proposal' && proposal && (
-        <>
-          <p
-            tabIndex={proposal.viewPreview ? -1 : undefined}
-            ref={
-              proposal.viewPreview
-                ? (node) => {
-                    node?.focus();
-                  }
-                : undefined
-            }
-          >
-            Review the exact source changes. All project sources have been
-            validated.
-          </p>
-          {proposal.viewPreview && (
-            <ScopeDetails
-              view={proposal.viewPreview}
-              comparison={view}
-              preview={
-                supportsDiagram(proposal.viewPreview) &&
-                proposal.viewPreview.artifact?.nodes.length ? (
-                  <div className="review-diagram">
-                    <Diagram
-                      embedded
-                      view={proposal.viewPreview}
-                      busy={false}
-                      disabled
-                      layoutMode="diagram"
-                      onSelect={() => undefined}
-                      onMove={() => undefined}
-                    />
-                  </div>
-                ) : null
-              }
-            />
-          )}
-          {!!proposal.layoutNotices.length && (
-            <section aria-label="Layout preservation">
-              <h3>Diagram positions</h3>
-              <ul>
-                {proposal.layoutNotices.map((notice) => (
-                  <li key={notice.view}>
-                    {notice.view}: {notice.retained} retained
-                    {notice.invalidated
-                      ? `, ${notice.invalidated} will be arranged again. ${notice.reason ?? ''}`
-                      : ''}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {proposal.documents
-            .filter(
-              (document) =>
-                document.text !==
-                documents.find((item) => item.name === document.name)?.text,
-            )
-            .map((document) => (
-              <section key={document.name}>
-                <h3>{document.name}</h3>
-                <div className="source-review">
-                  <section>
-                    <h4>Before</h4>
-                    <pre>
-                      {
-                        documents.find((item) => item.name === document.name)
-                          ?.text
-                      }
-                    </pre>
-                  </section>
-                  <section>
-                    <h4>After</h4>
-                    <pre>{document.text}</pre>
-                  </section>
-                </div>
-              </section>
-            ))}
-          <div className="dialog-actions">
-            <Button variant="ghost" onClick={onClose}>
-              Cancel
-            </Button>
-            {proposal.command.kind === 'createView' && (
-              <Button variant="outline" onClick={onEditView}>
-                Edit view
-              </Button>
-            )}
-            <Button
-              variant="default"
-              onClick={onAccept}
-              autoFocus={!proposal.viewPreview}
-            >
-              Apply change
-            </Button>
-          </div>
-        </>
+        <ProposalReview
+          proposal={proposal}
+          view={view}
+          documents={documents}
+          onClose={onClose}
+          onEditView={onEditView}
+          onAccept={onAccept}
+        />
       )}
       {error && (
         <p className="dialog-error" role="alert">
@@ -316,5 +229,116 @@ function AddFileForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+function ProposalReview({
+  proposal,
+  view,
+  documents,
+  onClose,
+  onEditView,
+  onAccept,
+}: {
+  proposal: EditProposal;
+  view: EvaluatedView | null;
+  documents: readonly SourceDocument[];
+  onClose: () => void;
+  onEditView: () => void;
+  onAccept: () => void;
+}) {
+  return (
+    <>
+      <p
+        tabIndex={proposal.viewPreview ? -1 : undefined}
+        ref={
+          proposal.viewPreview
+            ? (node) => {
+                node?.focus();
+              }
+            : undefined
+        }
+      >
+        Review the exact source changes. All project sources have been
+        validated.
+      </p>
+      {proposal.viewPreview && (
+        <ScopeDetails
+          view={proposal.viewPreview}
+          comparison={view}
+          preview={
+            supportsDiagram(proposal.viewPreview) &&
+            proposal.viewPreview.artifact?.nodes.length ? (
+              <div className="review-diagram">
+                <Diagram
+                  embedded
+                  view={proposal.viewPreview}
+                  busy={false}
+                  disabled
+                  layoutMode="diagram"
+                  onSelect={() => undefined}
+                  onMove={() => undefined}
+                />
+              </div>
+            ) : null
+          }
+        />
+      )}
+      {!!proposal.layoutNotices.length && (
+        <section aria-label="Layout preservation">
+          <h3>Diagram positions</h3>
+          <ul>
+            {proposal.layoutNotices.map((notice) => (
+              <li key={notice.view}>
+                {notice.view}: {notice.retained} retained
+                {notice.invalidated
+                  ? `, ${notice.invalidated} will be arranged again. ${notice.reason ?? ''}`
+                  : ''}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {proposal.documents
+        .filter(
+          (document) =>
+            document.text !==
+            documents.find((item) => item.name === document.name)?.text,
+        )
+        .map((document) => (
+          <section key={document.name}>
+            <h3>{document.name}</h3>
+            <div className="source-review">
+              <section>
+                <h4>Before</h4>
+                <pre>
+                  {documents.find((item) => item.name === document.name)?.text}
+                </pre>
+              </section>
+              <section>
+                <h4>After</h4>
+                <pre>{document.text}</pre>
+              </section>
+            </div>
+          </section>
+        ))}
+      <div className="dialog-actions">
+        <Button variant="ghost" onClick={onClose}>
+          Cancel
+        </Button>
+        {proposal.command.kind === 'createView' && (
+          <Button variant="outline" onClick={onEditView}>
+            Edit view
+          </Button>
+        )}
+        <Button
+          variant="default"
+          onClick={onAccept}
+          autoFocus={!proposal.viewPreview}
+        >
+          Apply change
+        </Button>
+      </div>
+    </>
   );
 }

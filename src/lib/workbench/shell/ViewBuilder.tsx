@@ -85,35 +85,6 @@ export function ViewBuilder({
         ...initialView(model, selected),
       },
   );
-  const subjects = model.elements.filter(isViewSubject);
-  const rows = exposures(command);
-  function updateRows(next: Exposure[]) {
-    const [first, ...additional] = next;
-    if (first) setCommand({ ...command, ...first, additional });
-  }
-  function change(index: number, patch: Partial<Exposure>) {
-    updateRows(
-      rows.map((row, i) => (i === index ? { ...row, ...patch } : row)),
-    );
-  }
-  function addExposure() {
-    const last = rows.at(-1)!;
-    const next = [last.subject, ...subjects.map((s) => s.id)]
-      .flatMap((subject) =>
-        (Object.keys(scopes) as Exposure['scope'][]).map((scope) => ({
-          subject,
-          scope,
-        })),
-      )
-      .find(
-        (option) =>
-          !rows.some(
-            (item) =>
-              item.subject === option.subject && item.scope === option.scope,
-          ),
-      );
-    if (next) updateRows([...rows, next]);
-  }
   const problem = viewProblem(model, command);
   return (
     <form
@@ -209,76 +180,11 @@ export function ViewBuilder({
             )}
           </div>
         </div>
-        <div className="builder-exposures">
-          <div className="builder-row-title">
-            <h3>Exposures</h3>
-            <Button
-              variant="outline"
-              type="button"
-              size="xs"
-              disabled={
-                rows.length >= Math.min(maxExposures, subjects.length * 3)
-              }
-              onClick={addExposure}
-            >
-              <Plus aria-hidden="true" />
-              Add exposure
-            </Button>
-          </div>
-          {rows.map((row, i) => (
-            <div className="exposure-row" key={i}>
-              <div>
-                <label htmlFor={`view-subject-${i}`}>
-                  Show{i ? ` ${i + 1}` : ''}
-                </label>
-                <NativeSelect
-                  id={`view-subject-${i}`}
-                  value={row.subject}
-                  onChange={(e) => change(i, { subject: e.target.value })}
-                >
-                  {subjects.map((s) => (
-                    <NativeSelectOption key={s.id} value={s.id}>
-                      {s.id}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </div>
-              <div>
-                <label htmlFor={`view-scope-${i}`}>
-                  Scope{i ? ` ${i + 1}` : ''}
-                </label>
-                <NativeSelect
-                  id={`view-scope-${i}`}
-                  value={row.scope}
-                  onChange={(e) =>
-                    change(i, { scope: e.target.value as Exposure['scope'] })
-                  }
-                >
-                  {Object.entries(scopes).map(([id, label]) => (
-                    <NativeSelectOption key={id} value={id}>
-                      {label}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </div>
-              {rows.length > 1 && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Remove exposure ${i + 1}`}
-                  onClick={() => updateRows(rows.filter((_, j) => j !== i))}
-                >
-                  <X aria-hidden="true" />
-                </Button>
-              )}
-            </div>
-          ))}
-          <p>
-            To include a subject and its direct members, expose each in a
-            separate row.
-          </p>
-        </div>
+        <ExposureFields
+          model={model}
+          command={command}
+          setCommand={setCommand}
+        />
         <h3>Generated SysML</h3>
         {problem ? (
           <p className="dialog-error" role="alert">
@@ -297,5 +203,115 @@ export function ViewBuilder({
         </Button>
       </div>
     </form>
+  );
+}
+
+function ExposureFields({
+  model,
+  command,
+  setCommand,
+}: {
+  model: ModelSnapshot;
+  command: ViewCommand;
+  setCommand: (command: ViewCommand) => void;
+}) {
+  const subjects = model.elements.filter(isViewSubject);
+  const rows = exposures(command);
+  function updateRows(next: Exposure[]) {
+    const [first, ...additional] = next;
+    if (first) setCommand({ ...command, ...first, additional });
+  }
+  function change(index: number, patch: Partial<Exposure>) {
+    updateRows(
+      rows.map((row, i) => (i === index ? { ...row, ...patch } : row)),
+    );
+  }
+  function addExposure() {
+    const last = rows.at(-1)!;
+    const next = [last.subject, ...subjects.map((s) => s.id)]
+      .flatMap((subject) =>
+        (Object.keys(scopes) as Exposure['scope'][]).map((scope) => ({
+          subject,
+          scope,
+        })),
+      )
+      .find(
+        (option) =>
+          !rows.some(
+            (item) =>
+              item.subject === option.subject && item.scope === option.scope,
+          ),
+      );
+    if (next) updateRows([...rows, next]);
+  }
+  return (
+    <div className="builder-exposures">
+      <div className="builder-row-title">
+        <h3>Exposures</h3>
+        <Button
+          variant="outline"
+          type="button"
+          size="xs"
+          disabled={rows.length >= Math.min(maxExposures, subjects.length * 3)}
+          onClick={addExposure}
+        >
+          <Plus aria-hidden="true" />
+          Add exposure
+        </Button>
+      </div>
+      {rows.map((row, i) => (
+        <div className="exposure-row" key={i}>
+          <div>
+            <label htmlFor={`view-subject-${i}`}>
+              Show{i ? ` ${i + 1}` : ''}
+            </label>
+            <NativeSelect
+              id={`view-subject-${i}`}
+              value={row.subject}
+              onChange={(e) => change(i, { subject: e.target.value })}
+            >
+              {subjects.map((s) => (
+                <NativeSelectOption key={s.id} value={s.id}>
+                  {s.id}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+          <div>
+            <label htmlFor={`view-scope-${i}`}>
+              Scope{i ? ` ${i + 1}` : ''}
+            </label>
+            <NativeSelect
+              id={`view-scope-${i}`}
+              value={row.scope}
+              onChange={(e) =>
+                change(i, { scope: e.target.value as Exposure['scope'] })
+              }
+            >
+              {Object.entries(scopes).map(([id, label]) => (
+                <NativeSelectOption key={id} value={id}>
+                  {label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+          {rows.length > 1 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Remove exposure ${i + 1}`}
+              onClick={() => updateRows(rows.filter((_, j) => j !== i))}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      ))}
+      <p>
+        To include a subject and its direct members, expose each in a separate
+        row.
+      </p>
+    </div>
   );
 }
