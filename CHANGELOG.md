@@ -6,6 +6,7 @@ This log starts with the December 15, 2026 deployment. It tracks changes on `dev
 
 <!-- Add new entries here. Move only the changes included in a verified deployment. -->
 
+- Requirements diagrams now show the link from a requirement to its subject’s type after the OpenSysML upgrade. [#62](https://github.com/Open-MBEE/sysml_view_editor/pull/62)
 - Contributors can now track changes on `develop` separately from verified sandbox deployments. The PR template includes a changelog reminder.
 
 ## 2026-12-15 — View scope and builder
