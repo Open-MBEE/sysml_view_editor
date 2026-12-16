@@ -118,36 +118,7 @@ export function ScopeDetails({
         ))}
       </section>
     );
-  const groups = [
-    {
-      name: 'Subjects',
-      rows: scope.selected ?? [],
-      description:
-        'Subjects selected by the view after exposure and filtering.',
-    },
-    {
-      name: 'Matching nodes',
-      rows: scope.nodes.selected,
-      description: 'Rendered occurrences of selected subjects.',
-    },
-    {
-      name: 'Contextual',
-      rows: scope.nodes.contextual,
-      description: 'The renderer explicitly marked these nodes as context.',
-    },
-    {
-      name: 'Other mapped',
-      rows: scope.nodes.other,
-      description:
-        'These nodes map to declarations outside the selection. A tree can expand a selected part into its members.',
-    },
-    {
-      name: 'Unclassified',
-      rows: scope.nodes.unknown,
-      description:
-        'The engine did not provide a unique mapping or enough selection evidence for these nodes.',
-    },
-  ].filter((g, i) => i === 0 || g.rows.length > 0);
+  const groups = scopeGroups(scope);
   const active = groups[group]!;
   return (
     <section className="scope-details" aria-label="Evaluated view scope">
@@ -273,7 +244,7 @@ function ScopeList({
           )
           .map((d) => d.name),
       ),
-    [navigation?.documents, navigation?.drafts],
+    [navigation],
   );
   const term = query.trim().toLowerCase();
   const results = rows.filter(
@@ -387,4 +358,39 @@ function ScopeList({
       )}
     </>
   );
+}
+
+function scopeGroups(
+  scope: Extract<ReturnType<typeof summarizeViewScope>, { status: 'complete' }>,
+) {
+  return [
+    {
+      name: 'Subjects',
+      rows: scope.selected ?? [],
+      description:
+        'Subjects selected by the view after exposure and filtering.',
+    },
+    {
+      name: 'Matching nodes',
+      rows: scope.nodes.selected,
+      description: 'Rendered occurrences of selected subjects.',
+    },
+    {
+      name: 'Contextual',
+      rows: scope.nodes.contextual,
+      description: 'The renderer explicitly marked these nodes as context.',
+    },
+    {
+      name: 'Other mapped',
+      rows: scope.nodes.other,
+      description:
+        'These nodes map to declarations outside the selection. A tree can expand a selected part into its members.',
+    },
+    {
+      name: 'Unclassified',
+      rows: scope.nodes.unknown,
+      description:
+        'The engine did not provide a unique mapping or enough selection evidence for these nodes.',
+    },
+  ].filter((g, i) => i === 0 || g.rows.length > 0);
 }

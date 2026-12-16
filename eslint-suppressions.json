@@ -31,11 +31,6 @@
       "count": 1
     }
   },
-  "src/lib/workbench/diagrams/DiagramTargetControls.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/lib/workbench/diagrams/ExplorationScopePicker.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
@@ -161,11 +156,6 @@
     },
     "react-hooks/set-state-in-effect": {
       "count": 6
-    }
-  },
-  "src/lib/workbench/shell/WorkbenchDialogs.tsx": {
-    "max-lines-per-function": {
-      "count": 1
     }
   },
   "src/lib/workbench/shell/WorkbenchPanels.tsx": {

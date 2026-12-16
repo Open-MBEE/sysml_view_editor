@@ -65,12 +65,7 @@ export function summarizeViewScope(view: EvaluatedView) {
   }
   const selected = view.selected?.map((subject) => entry(subject));
   const ids = new Set(view.selected?.map((subject) => subject.id));
-  const links = new Map<
-    string,
-    EvaluatedView['correspondence'][number] | null
-  >();
-  for (const link of view.correspondence)
-    links.set(link.symbol, links.has(link.symbol) ? null : link);
+  const links = uniqueLinks(view.correspondence);
   const nodes: {
     selected: ScopeRow[];
     contextual: ScopeRow[];
@@ -126,4 +121,14 @@ export function scopeDelta(before: EvaluatedView, after: EvaluatedView) {
     else removed -= count;
   }
   return { added, removed };
+}
+
+function uniqueLinks(correspondence: EvaluatedView['correspondence']) {
+  const links = new Map<
+    string,
+    EvaluatedView['correspondence'][number] | null
+  >();
+  for (const link of correspondence)
+    links.set(link.symbol, links.has(link.symbol) ? null : link);
+  return links;
 }
