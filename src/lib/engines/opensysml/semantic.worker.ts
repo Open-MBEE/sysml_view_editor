@@ -10,7 +10,7 @@ interface GoRuntime {
 }
 interface EngineSymbol {
   id: string;
-  name: string;
+  name?: string;
   kind: string;
   childIds?: string[];
   typeInfo?: { resolvedId?: string };
@@ -81,7 +81,7 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
         throw new Error('Document request no longer matches source.');
       // Mirrors the upstream RenderDocument field names: modelHash, document, form.
       self.postMessage({
-        value: call<unknown>('RenderDocument', {
+        value: call<unknown>('StudioRenderDocument', {
           modelHash: parsed.modelHash,
           document: request.document,
           form: request.form,
@@ -109,7 +109,7 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
     let documentDefinitions: DocumentDefinition[] = [];
     if (!diagnostics.some((item) => item.severity === 'error')) {
       documentDefinitions = call<{ documents: DocumentDefinition[] }>(
-        'ListDocuments',
+        'StudioListDocuments',
         { modelHash: parsed.modelHash },
       ).documents;
       const pending = parsed.roots.flatMap((root) =>
@@ -121,17 +121,23 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
         seen = new Set<string>();
       while (pending.length) {
         const item = pending.shift()!;
-        if (seen.has(item.id) || item.id.endsWith('::')) continue;
-        if (seen.size >= 2000)
-          throw new Error(
-            'This foundation supports at most 2,000 declarations.',
-          );
-        seen.add(item.id);
+        if (
+          seen.has(item.id) ||
+          item.id.endsWith('::') ||
+          !isDeclaredMemberId(item.id, item.ownerId)
+        )
+          continue;
         const { symbol } = call<{ symbol?: EngineSymbol }>('GetSymbol', {
           modelHash: parsed.modelHash,
           symbolId: item.id,
         });
         if (!symbol) throw new Error('The engine omitted a declaration.');
+        if (!symbol.name) continue;
+        if (seen.size >= 2000)
+          throw new Error(
+            'This foundation supports at most 2,000 declarations.',
+          );
+        seen.add(item.id);
         elements.push({
           id: symbol.id,
           name: symbol.name,
@@ -161,3 +167,4 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
   }
 };
 import { readSemanticRequest } from '../workers/schema';
+import { isDeclaredMemberId } from './declarations';

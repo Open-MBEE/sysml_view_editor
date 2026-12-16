@@ -67,19 +67,27 @@ test('retains 0.10 declaration-to-position identities across structural, require
   // #18 intentionally adds inherited descendants and resolves declared edges
   // to their actual ports. Retain every original identity in the old fixture;
   // assert the reviewed additions separately instead of replacing that fixture.
-  const inherited = JSON.parse(
-    await readFile(
-      new URL(
-        '../fixtures/inherited-members-compressor-correspondence.json',
-        import.meta.url,
+  // The engine also draws the definition typing each requirement's subject.
+  const inherited = Object.assign(
+    {},
+    ...(await Promise.all(
+      [
+        'inherited-members-compressor-correspondence.json',
+        'requirement-subject-types-correspondence.json',
+      ].map(async (name) =>
+        JSON.parse(
+          await readFile(
+            new URL('../fixtures/' + name, import.meta.url),
+            'utf8',
+          ),
+        ),
       ),
-      'utf8',
-    ),
+    )),
   ) as Record<
     string,
     {
       correspondence: Correspondence;
-      edges: Record<string, unknown>[];
+      edges?: Record<string, unknown>[];
     }
   >;
   const fixture = JSON.parse(

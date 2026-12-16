@@ -1,0 +1,85 @@
+{
+  "TraceViews::requirements": {
+    "correspondence": [
+      {
+        "symbol": "n10",
+        "subject": {
+          "id": "system.sysml@26:70",
+          "qualifiedName": "TraceSystem::Tank",
+          "origin": {
+            "file": "system.sysml",
+            "offset": 26,
+            "length": 70,
+            "nameOffset": 35,
+            "nameLength": 4
+          }
+        },
+        "context": ["system.sysml@26:70"]
+      }
+    ]
+  },
+  "RoverViews::requirements": {
+    "correspondence": [
+      {
+        "symbol": "n8",
+        "subject": {
+          "id": "components.sysml@100:251",
+          "qualifiedName": "RoverComponents::Battery",
+          "origin": {
+            "file": "components.sysml",
+            "offset": 100,
+            "length": 251,
+            "nameOffset": 109,
+            "nameLength": 7
+          }
+        },
+        "context": ["components.sysml@100:251"]
+      },
+      {
+        "symbol": "n9",
+        "subject": {
+          "id": "components.sysml@581:164",
+          "qualifiedName": "RoverComponents::Drive",
+          "origin": {
+            "file": "components.sysml",
+            "offset": 581,
+            "length": 164,
+            "nameOffset": 590,
+            "nameLength": 5
+          }
+        },
+        "context": ["components.sysml@581:164"]
+      },
+      {
+        "symbol": "n10",
+        "subject": {
+          "id": "components.sysml@750:280",
+          "qualifiedName": "RoverComponents::Controller",
+          "origin": {
+            "file": "components.sysml",
+            "offset": 750,
+            "length": 280,
+            "nameOffset": 759,
+            "nameLength": 10
+          }
+        },
+        "context": ["components.sysml@750:280"]
+      },
+      {
+        "symbol": "n11",
+        "subject": {
+          "id": "components.sysml@1156:158",
+          "qualifiedName": "RoverComponents::Camera",
+          "origin": {
+            "file": "components.sysml",
+            "offset": 1156,
+            "length": 158,
+            "nameOffset": 1165,
+            "nameLength": 6
+          }
+        },
+        "context": ["components.sysml@1156:158"]
+      }
+    ]
+  }
+}
