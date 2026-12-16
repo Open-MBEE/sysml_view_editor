@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const commit = '760c4d1fc8edfa4e214423099065c0a7c1b24e2d';
+const commit = 'aa45b3d8e9c48bc3ac96ee796d8d8bd4c9689ff3';
 const archiveHash =
-  '49939c5f4c3008cdcf79d39a976719f67aab9d38bb38b246832eb1fdd90de08e';
+  '4024b2f81d600d50863840bd6195f055039fcbc30cb343f93e863a05d5a0f002';
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const overlays = [
   'evaluate_view.go',
@@ -41,7 +41,8 @@ const patchHash = digest(
   ),
 );
 const destination = resolve(root, 'static/vendor/opensysml');
-const cache = resolve(root, 'sandbox/opensysml-012');
+// One cache per pin, so a repin never meets another pin's archive or tree.
+const cache = resolve(root, 'sandbox/opensysml-' + commit.slice(0, 10));
 try {
   const stamp = JSON.parse(
     await readFile(resolve(destination, 'provenance.json'), 'utf8'),
@@ -181,12 +182,12 @@ await replace(
 await replace(
   'internal/frontend/engine/engine.go',
   'case "RenderView":',
-  'case "ListDocuments":\n var req JListDocumentsRequest\n if err := decode(params, &req); err != nil { return nil, err }\n return e.listDocuments(&req)\n case "RenderDocument":\n var req JRenderDocumentRequest\n if err := decode(params, &req); err != nil { return nil, err }\n return e.renderDocument(&req)\n case "RenderView":',
+  'case "StudioListDocuments":\n var req JListDocumentsRequest\n if err := decode(params, &req); err != nil { return nil, err }\n return e.listDocuments(&req)\n case "StudioRenderDocument":\n var req JStudioRenderDocumentRequest\n if err := decode(params, &req); err != nil { return nil, err }\n return e.studioRenderDocument(&req)\n case "RenderView":',
 );
 await replace(
   'internal/frontend/combined/combined.go',
   'case "GetServerInfo":',
-  'case "Explore":\n return s.explore(ctx,params)\n case "EvaluateRelationships":\n return s.evaluateRelationships(ctx,params)\n case "EvaluateView":\n return s.evaluateView(ctx,params)\n case "ListDocuments":\n return s.listDocuments(ctx,params)\n case "RenderDocument":\n return s.renderDocument(ctx,params)\n case "GetServerInfo":',
+  'case "Explore":\n return s.explore(ctx,params)\n case "EvaluateRelationships":\n return s.evaluateRelationships(ctx,params)\n case "EvaluateView":\n return s.evaluateView(ctx,params)\n case "StudioListDocuments":\n return s.listDocuments(ctx,params)\n case "StudioRenderDocument":\n return s.renderDocument(ctx,params)\n case "GetServerInfo":',
 );
 await replace(
   'internal/frontend/combined/combined.go',
@@ -254,6 +255,11 @@ const env = {
   GOPATH: resolve(cache, 'go-path'),
   GOMODCACHE: resolve(cache, 'go-modules'),
 };
+execFileSync(go, ['generate', './internal/workspace/libs'], {
+  cwd: source,
+  env,
+  stdio: 'inherit',
+});
 execFileSync(
   go,
   ['test', './internal/frontend/combined', './internal/frontend/engine'],
@@ -267,7 +273,7 @@ execFileSync(
     '-buildvcs=false',
     '-trimpath',
     '-ldflags',
-    `-X main.Version=v0.12.0 -X main.Commit=${commit}`,
+    `-X main.Version=v0.13.0-3591-gaa45b3d8e9 -X main.Commit=${commit}`,
     '-o',
     resolve(destination, 'sysml-wasm.wasm'),
     './cmd/sysml-wasm',

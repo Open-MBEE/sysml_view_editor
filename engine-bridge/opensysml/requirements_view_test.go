@@ -94,3 +94,60 @@ package V { private import StandardViewDefinitions::*;
 		}
 	}
 }
+
+func TestStudioRequirementsSubjectEdge(t *testing.T) {
+	server, err := New("v0.12.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	call := func(method string, params any) map[string]any {
+		t.Helper()
+		body, _ := json.Marshal(params)
+		raw, err := server.Call(context.Background(), method, body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out map[string]any
+		if err = json.Unmarshal(raw, &out); err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	model := `package P {
+ part def Device;
+ requirement def Capacity { subject device : Device; }
+}
+package V { private import StandardViewDefinitions::*;
+ view requirements : GeneralView { filter @SysML::RequirementDefinition or @SysML::RequirementUsage; expose P::Capacity; }
+}`
+	parsed := call("ParseSources", map[string]any{"documents": []any{map[string]any{"name": "requirements.sysml", "content": model}}, "strictConformance": true})
+	result := call("EvaluateView", map[string]any{"modelHash": parsed["modelHash"], "view": "V::requirements"})
+	if result["status"] != "complete" || result["renderStatus"] != "available" {
+		t.Fatalf("%v", result)
+	}
+	artifact := result["artifact"].(map[string]any)
+	names := map[string]map[string]any{}
+	for _, raw := range artifact["nodes"].([]any) {
+		node := raw.(map[string]any)
+		names[node["id"].(string)] = node
+		if node["name"] == "P::Capacity" && node["sourceAttributes"] != nil {
+			t.Fatalf("Subject reported as a declared attribute: %v", node)
+		}
+	}
+	found := false
+	for _, raw := range artifact["edges"].([]any) {
+		edge := raw.(map[string]any)
+		label, _ := edge["label"].(string)
+		if !strings.HasPrefix(label, "«subject»") {
+			continue
+		}
+		found = true
+		to := names[edge["to"].(string)]
+		if edge["kind"] != "reference" || edge["ownership"] != "via-type" || to["name"] != "P::Device" || to["exposure"] != "contextual" {
+			t.Fatalf("Subject edge lost its type or ownership: %v to %v", edge, to)
+		}
+	}
+	if !found {
+		t.Fatalf("Subject edge missing: %v", artifact)
+	}
+}

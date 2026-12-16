@@ -9,6 +9,7 @@ export const isRequirement = (item: ArtifactNode) =>
   item.kind === 'requirement' || item.kind === 'requirement def';
 export type RequirementNode = Node<{ item: ArtifactNode }, 'requirement'>;
 type Relationship = ViewArtifact['edges'][number];
+const requirementRole = /^«(subject|actor|stakeholder)»/;
 
 export function requirementNodeLabel(item: ArtifactNode) {
   return `${item.kind} ${item.shortName ? item.shortName + ' ' : ''}${item.name}${item.type ? ' : ' + item.type : ''}${item.exposure === 'contextual' ? ', related context' : ''}`;
@@ -23,6 +24,12 @@ export function requirementEdgeLabel(edge: Relationship) {
     if (edge.ownership === 'via-type') return 'owned feature (via type)';
     if (edge.ownership === 'direct') return 'contains';
   }
+  if (
+    edge.kind === 'reference' &&
+    edge.label &&
+    requirementRole.test(edge.label)
+  )
+    return edge.label;
   if (edge.kind === 'reference' && edge.ownership === 'via-type')
     return 'reference (via type)';
   return edge.kind;
@@ -83,7 +90,7 @@ export async function layoutRequirements(
   const edges: Edge[] = artifact.edges.map((edge, index) => {
     const relationship = requirementEdgeLabel(edge);
     const label =
-      edge.label && edge.label !== edge.kind
+      edge.label && edge.label !== edge.kind && edge.label !== relationship
         ? `${relationship}: ${edge.label}`
         : relationship;
     return {
