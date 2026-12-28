@@ -2,10 +2,10 @@
 
 The browser app requires OpenSysML and SysML Toolkit WASM workers. Preparation scripts verify upstream archives, retain licenses and write ignored assets/provenance to `static/vendor/`. Temporary source, toolchains and caches stay under `sandbox/`.
 
-| Engine        | Pin                                                                        | Purpose                                                     |
-| ------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| OpenSysML     | `nightly-20261210-aa45b3d8e9` / `aa45b3d8e9c48bc3ac96ee796d8d8bd4c9689ff3` | Parsing, model inspection, validation and native evaluation |
-| SysML Toolkit | 0.10.10 / `339ef0e073d06e553e81c079755ddfcd224e4b92`                       | Source transformations and draft language queries           |
+| Engine        | Pin                                                    | Purpose                                                     |
+| ------------- | ------------------------------------------------------ | ----------------------------------------------------------- |
+| OpenSysML     | `v0.14.1` / `0eb166888fc763311dd7e020a74500961deaf605` | Parsing, model inspection, validation and native evaluation |
+| SysML Toolkit | 0.14.0 / `15baacf60668eb8cb88a494005c5ff7058b35103`    | Source transformations and draft language queries           |
 
 `scripts/prepare-opensysml.mjs` verifies the source archive, applies the retained overlays under `engine-bridge/opensysml/`, runs bridge tests and builds with Go 1.27.3. The derived module exposes `studio_evaluate_view_v1`, `studio_relationships_v1`, `studio_exploration_v1` and `studio_render_document_v1`. It records source/archive, overlay, builder, toolchain, binary and runtime identities. It detects a local Go 1.27.3 install (PATH, `go1.27.3` wrapper, `~/sdk/go1.27.3`, `GOROOT` and common locations); `SYSML_GO` overrides detection. Version probes and compilation use `GOTOOLCHAIN=local`, so automatic Go toolchain switching cannot mask a different installed version. Without one, Linux x64 and macOS arm64 download the pinned toolchain; set `SYSML_GO` on other platforms.
 

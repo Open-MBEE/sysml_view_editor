@@ -42,12 +42,12 @@ package CompressorRequirements {
         doc /* Bounds and declared trace links. Satisfaction assertions and
                verification cases are model declarations, not test evidence. */
         subject compressor : Compressor;
-        requirement pressure : SafePressure { subject tank = compressor.pneumatic.tank; }
-        requirement capacity : StorageCapacity { subject tank = compressor.pneumatic.tank; }
-        requirement temperature : ThermalLimit { subject sensor = compressor.cooling.temperature; }
-        requirement shutdown : SafeShutdown { subject controller = compressor.electrical.controller; }
-        requirement delivery : DeliveryPressure { subject regulator = compressor.pneumatic.regulator; }
-        requirement relief : PressureProtection { subject valve = compressor.pneumatic.relief; }
+        requirement pressure : SafePressure { subject tank default = compressor.pneumatic.tank; }
+        requirement capacity : StorageCapacity { subject tank default = compressor.pneumatic.tank; }
+        requirement temperature : ThermalLimit { subject sensor default = compressor.cooling.temperature; }
+        requirement shutdown : SafeShutdown { subject controller default = compressor.electrical.controller; }
+        requirement delivery : DeliveryPressure { subject regulator default = compressor.pneumatic.regulator; }
+        requirement relief : PressureProtection { subject valve default = compressor.pneumatic.relief; }
     }
     assert satisfy workshopSpecification.pressure by CompressorSystem::workshop.compressor.pneumatic.tank;
     assert satisfy workshopSpecification.capacity by CompressorSystem::workshop.compressor.pneumatic.tank;

@@ -12,21 +12,21 @@ package TraceRequirements {
         doc /* Capacity requirements for the left installation. */
         subject installation : Tank;
         requirement <'REQ-LEFT-CAP'> leftCapacity : CapacityRule {
-            subject tank = TraceSystem::LeftPlant::tank;
+            subject tank default = TraceSystem::LeftPlant::tank;
         }
     }
     requirement <'REQ-RIGHT'> rightSpecification {
         doc /* Capacity requirements for the right installation. */
         subject installation : Tank;
         requirement <'REQ-RIGHT-CAP'> rightCapacity : CapacityRule {
-            subject tank = TraceSystem::RightPlant::tank;
+            subject tank default = TraceSystem::RightPlant::tank;
         }
     }
     requirement <'REQ-UNLINKED'> unlinkedCapacity : MinimumCapacity {
         subject tank = TraceSystem::spare;
     }
     requirement <'REQ-EXCLUDED'> excludedCapacity : MinimumCapacity {
-        subject tank = TraceSystem::spare;
+        subject tank default = TraceSystem::spare;
     }
     assert not satisfy excludedCapacity by TraceSystem::spare;
     satisfy leftSpecification.leftCapacity by TraceSystem::LeftPlant::tank;

@@ -9,9 +9,9 @@ import {
   toolkitAssetsMatch,
 } from './toolkit-assets.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
-const version = '0.10.10';
+const version = '0.14.0';
 const sha256 =
-  '93d6ef0a2140fceabc3115cd95d629146bc004c3959bfa23d715cce8b06cc13c';
+  'f9f35a0d5d4be274c9963450d2744d7ea54d05fccfd96b36b6e4f353add1a986';
 const cache = resolve(root, 'sandbox/toolkit-study');
 const destination = resolve(root, 'static/vendor/sysml-toolkit');
 try {
