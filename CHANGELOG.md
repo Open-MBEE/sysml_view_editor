@@ -6,6 +6,8 @@ This log starts with the December 15, 2026 deployment. It tracks changes on `dev
 
 <!-- Add new entries here. Move only the changes included in a verified deployment. -->
 
+- The development server now uses Vite 8.2.6 to address [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).
+
 - Contributor checks now enforce React Hooks, complexity and function length rules through ESLint. [#64](https://github.com/Open-MBEE/sysml_view_editor/pull/64)
 - Requirements diagrams now show the link from a requirement to its subject’s type after the OpenSysML upgrade. [#62](https://github.com/Open-MBEE/sysml_view_editor/pull/62)
 - Contributors can now track changes on `develop` separately from verified sandbox deployments. The PR template includes a changelog reminder.
