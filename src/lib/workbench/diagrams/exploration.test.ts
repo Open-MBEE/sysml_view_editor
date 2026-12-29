@@ -91,3 +91,51 @@ it('refuses malformed ownership instead of displaying an invented hierarchy', ()
     }),
   ).toThrow(/cyclic/);
 });
+
+it('reserves the rendered source attribute rows on owners and leaves', () => {
+  const size = {
+    subject: { id: 'Frame::size' },
+    name: 'size',
+    context: ['Frame', 'Frame::size'],
+    declaration: 'attribute size;',
+    value: { status: 'absent' as const },
+  };
+  const { nodes } = layoutExploration({
+    kind: 'tree',
+    nodes: [
+      {
+        id: 'frame',
+        name: 'Frame',
+        kind: 'part def',
+        sourceAttributes: [size],
+      },
+      {
+        id: 'usage',
+        name: 'border',
+        kind: 'part',
+        parent: 'frame',
+        sourceAttributes: [size],
+      },
+      {
+        id: 'attribute',
+        name: 'size',
+        kind: 'attribute',
+        parent: 'frame',
+        sourceAttribute: size,
+      },
+    ],
+    edges: [],
+  });
+  const owner = nodes.find((node) => node.id === 'frame')!;
+  const child = nodes.find((node) => node.id === 'usage')!;
+  const attribute = nodes.find((node) => node.id === 'attribute')!;
+  // Compact header, one value row and its bottom border.
+  const minimum = 52 + 48 + 1;
+  expect(child.position.y).toBeGreaterThan(minimum);
+  expect(Number(child.style!.height)).toBeGreaterThanOrEqual(minimum);
+  expect(attribute.position.y).toBeGreaterThan(child.position.y + minimum);
+  expect(Number(attribute.style!.height)).toBeGreaterThanOrEqual(minimum);
+  expect(Number(owner.style!.height)).toBeGreaterThan(
+    attribute.position.y + minimum,
+  );
+});

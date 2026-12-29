@@ -1,7 +1,7 @@
 import {
   overviewGutters,
   routeOverview,
-  explorationHeaderHeight,
+  explorationContentHeight,
 } from './overview-routing';
 export { explorationHeaderHeight } from './overview-routing';
 import { Position, type Edge } from '@xyflow/react';
@@ -56,10 +56,7 @@ export function layoutExploration(artifact: ViewArtifact) {
     artifact.kind === 'tree' ? overviewGutters(artifact) : undefined;
   function box(item: ArtifactNode): Box {
     const nested = (byParent.get(item.id) ?? []).map(box);
-    const top =
-      explorationHeaderHeight +
-      (item.attributeDeclarations?.length ?? 0) * 48 +
-      (item.ports?.length ?? 0) * 30;
+    const top = explorationContentHeight(item);
     // Structural leaf siblings fit side by side. Ownership overviews keep a
     // narrow declaration hierarchy so package-to-package relationships have room.
     const columns =
