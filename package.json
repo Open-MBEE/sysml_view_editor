@@ -12,6 +12,7 @@
     "dev": "npm run engines:prepare && vite dev",
     "build": "npm run engines:prepare && tsc --noEmit && vite build",
     "preview": "vite preview",
+    "preview:flexo": "node scripts/serve-flexo.mjs",
     "engines:prepare": "node scripts/prepare-sysml-toolkit.mjs && node scripts/prepare-opensysml.mjs",
     "audit": "node scripts/audit.mjs",
     "typecheck": "tsc --noEmit",

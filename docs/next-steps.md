@@ -34,7 +34,7 @@ Direct file saving is a separate gate: identify written files, validate permissi
 
 ## 4. Flexo checkout, then reviewed publication
 
-Follow the [integration research](research/openmbee-flexo-mms.md): prove unchanged interchange and foreign element identity preservation on a pinned deployment, then read an immutable commit selected through project/branch. Identify generated authoring text explicitly.
+The [optional local gateway](../README.md#open-a-local-copy-from-flexo) opens generated source from one selected commit. The [integration research](research/openmbee-flexo-mms.md) describes the remaining work to prove unchanged interchange and foreign element identity preservation on a pinned deployment.
 
 Publication follows only after one reviewed command preserves repository UUIDs and unedited semantics, with server-enforced stale-head rejection and defined retry/ambiguous-outcome handling. Authentication, conversion and publication failures must retain local work. No deployment/authentication target has been selected here.
 

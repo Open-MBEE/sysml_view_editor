@@ -10,6 +10,7 @@ export function ProjectLauncher({
   onNew,
   onOpen,
   onResume,
+  flexo,
   projectName,
   busy,
   error,
@@ -21,6 +22,7 @@ export function ProjectLauncher({
   onNew: () => void;
   onOpen: () => void;
   onResume: () => void;
+  flexo: ReactNode;
   projectName?: string;
   busy: boolean;
   error: string;
@@ -121,6 +123,7 @@ export function ProjectLauncher({
             </span>
           </Button>
         </div>
+        {flexo}
         <div className="launcher-storage">
           <h2>Save your work</h2>
           <p>

@@ -6,6 +6,8 @@ import type { WorkspaceState } from '$lib/workspace/createWorkspace';
 import { Brand } from '../entry/Brand';
 import { EditorTour } from './EditorTour';
 
+export type ProjectOrigin = string | { label: string; details: string };
+
 export function ProjectHeader({
   state,
   origin,
@@ -19,7 +21,7 @@ export function ProjectHeader({
   onDownload,
 }: {
   state: Pick<WorkspaceState, 'project' | 'dirty' | 'busy'>;
-  origin: string;
+  origin: ProjectOrigin;
   active: boolean;
   projectsRef: Ref<HTMLButtonElement>;
   recovery: ReactNode;
@@ -46,7 +48,12 @@ export function ProjectHeader({
           {state.project?.name ?? 'Workspace'}
           {state.dirty ? ' · modified' : ''}
         </span>
-        <small className="project-origin">{origin}</small>
+        <small
+          className="project-origin"
+          title={typeof origin === 'string' ? undefined : origin.details}
+        >
+          {typeof origin === 'string' ? origin : origin.label}
+        </small>
       </div>
       <nav aria-label="Project actions">
         <EditorTour />

@@ -226,7 +226,19 @@ Start with the [documentation index](docs/README.md) for current capabilities, a
 
 This implementation supports a bounded source/structure editing workflow. It does not claim complete SysML v2 language, notation, execution or interchange conformance. Owned-port boundary notation, effective conjugated directions, behavior renderers and broader editing commands remain explicit gaps.
 
-Flexo MMS checkout and publishing are planned; the current workbench uses local project files. Read the [integration research](docs/research/openmbee-flexo-mms.md) and [roadmap](docs/next-steps.md#4-flexo-checkout-then-reviewed-publication) for the proposed direction.
+## Open a local copy from Flexo
+
+On a trusted, single-user machine, build the editor with `npm ci` and `npm run build`. Supply a short-lived, read-only bearer token in the server process environment as `FLEXO_TOKEN`. Never put it in a browser URL, a Vite variable or a tracked file. Run `npm run preview:flexo` and visit `http://127.0.0.1:4180/app`. The ordinary static build and preview do not connect to Flexo.
+
+The optional Node server expects the Flexo SysML v2 API with generated notation enabled at `http://127.0.0.1:8083`. Use `FLEXO_URL` for another HTTP or HTTPS port on 127.0.0.1 and `FLEXO_PORT` to change the editor port. Both services must stay on loopback. Local processes that can access the editor port can read data with the gateway's permissions. Do not expose this service on a shared network. Stop it with Ctrl+C.
+
+1. Choose **Open from Flexo**, select the project and branch, and check the commit ID and element count. A new selection resolves the branch head once and reads each element page and the generated text from that commit.
+2. Choose **Open local copy** to import `generated.sysml`. The editor checks the source before replacing the current model. If the current project has unsaved changes, download it first or decline replacement.
+3. Edit locally and use **Download project**. Flexo stays unchanged. Browser recovery can store a local copy. The project header shows the session's source branch and commit. The downloaded file preserves the editor project, not the repository connection or server IDs as a separate record.
+
+This import is limited to Flexo's UUID-based API, up to 1,000 pages and 50,000 entries per collection, 16 MiB per JSON response and 5 MiB of UTF-8 source. The default page size is 100 (override with `FLEXO_PAGE_SIZE` from 1 to 100). A read times out after 30 seconds. Generated notation may omit original file boundaries, comments, diagram positions and unsupported data. A successful import does not establish a lossless round trip.
+
+For publication and identity preservation, see the [integration research](docs/research/openmbee-flexo-mms.md) and [roadmap](docs/next-steps.md#4-flexo-checkout-then-reviewed-publication) for the proposed direction.
 
 ## Contributing
 
