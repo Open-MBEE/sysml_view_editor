@@ -19,6 +19,18 @@ export function testPlan(event, paths = [], baseRef = 'develop') {
   return { full: false, visual: !documentationOnly };
 }
 
+export function browserJobs({ full, visual }) {
+  const total = full ? 4 : 1;
+  const jobs = Array.from({ length: total }, (_, index) => ({
+    suite: full ? 'functional' : 'critical',
+    index: index + 1,
+    total,
+  }));
+  // The visual cases share one spec file, so keep that file on its own runner.
+  if (full || visual) jobs.push({ suite: 'visual', index: 1, total: 1 });
+  return jobs;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const event = process.env.GITHUB_EVENT_NAME;
   let paths = [];
@@ -36,9 +48,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
       .filter(Boolean);
   }
   const plan = testPlan(event, paths, process.env.PR_BASE_REF);
-  const output = Object.entries(plan)
-    .map(([key, value]) => `${key}=${value}\n`)
-    .join('');
+  const output = `browsers=${JSON.stringify(browserJobs(plan))}\n`;
   if (process.env.GITHUB_OUTPUT)
     appendFileSync(process.env.GITHUB_OUTPUT, output);
   process.stdout.write(output);

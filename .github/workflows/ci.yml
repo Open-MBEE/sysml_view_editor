@@ -12,9 +12,11 @@ concurrency:
   group: validate-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  checks:
+  plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      browsers: ${{ steps.browser-plan.outputs.browsers }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -22,31 +24,66 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .nvmrc
-          cache: npm
       - name: Select browser coverage
         id: browser-plan
         env:
           PR_BASE_REF: ${{ github.base_ref }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node scripts/ci-test-plan.mjs
+
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
       - run: npm ci
       - run: npm run check
       - run: npm run audit
+
+  browser:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.browsers) }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Full browser suite
-        if: steps.browser-plan.outputs.full == 'true'
-        run: npm run test:e2e
+      - name: Functional or visual suite
+        if: matrix.suite != 'critical'
+        run: npm run test:e2e -- --project=${{ matrix.suite }} --shard=${{ matrix.index }}/${{ matrix.total }}
       - name: Critical browser workflows
-        if: steps.browser-plan.outputs.full != 'true'
+        if: matrix.suite == 'critical'
         run: npm run test:e2e -- --project=functional --grep @critical --reporter=list --output=sandbox/playwright/critical
-      - name: Visual comparisons for code changes
-        if: steps.browser-plan.outputs.visual == 'true'
-        run: npm run test:e2e -- --project=visual
       - name: Retain browser test evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: playwright-evidence
+          name: playwright-evidence-${{ matrix.suite }}-${{ matrix.index }}
           path: sandbox/playwright/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Keep the existing required status even when a prerequisite fails or is skipped.
+  checks:
+    if: always()
+    needs: [plan, quality, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every selected check
+        run: |
+          test "${{ needs.plan.result }}" = success
+          test "${{ needs.quality.result }}" = success
+          test "${{ needs.browser.result }}" = success

@@ -1,6 +1,6 @@
 # Browser testing
 
-The functional Playwright project tests the production app with the pinned browser engines. The visual project adds screenshot comparisons in bundled Chromium. Each test has an isolated browser context; the shared fixture fails on uncaught page errors. Failure screenshots, traces and the HTML report go under ignored `sandbox/playwright/`. The validation workflow is configured to upload these as `playwright-evidence` for seven days; local runs do not establish a hosted CI result.
+The functional Playwright project tests the production app with the pinned browser engines. The visual project adds screenshot comparisons in bundled Chromium. Each test has an isolated browser context; the shared fixture fails on uncaught page errors. Failure screenshots, traces and the HTML report go under ignored `sandbox/playwright/`. The validation workflow is configured to upload these as `playwright-evidence-<suite>-<index>` for seven days; local runs do not establish a hosted CI result.
 
 ## Run checks
 
@@ -32,7 +32,7 @@ The temporary exception for [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/
 
 ## CI coverage
 
-The required `checks` job always runs formatting, architecture, TypeScript, unit/script tests and the dependency audit. Browser coverage is selected separately:
+The required `checks` job succeeds only when the coverage plan, quality checks and all selected browser jobs pass. The quality job runs formatting, architecture, TypeScript, unit/script tests and the dependency audit in parallel with browser validation.
 
 | Trigger                                                                                                                                   | Browser coverage                                                                                                                                                                                                                                                                                                      |
 | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -43,7 +43,11 @@ The required `checks` job always runs formatting, architecture, TypeScript, unit
 
 There is no duplicate run on a merge push to `develop`; its PR must pass `checks`. Scheduled runs use the repository's default branch. The full run must pass before release, and remains available manually on any branch. Scheduled failures need triage; they do not retroactively block an already merged PR. The reduced PR suite intentionally defers the extended preservation/failure matrix, language assistance, engine identity investigations and example-library sweeps to full runs.
 
-The selector in `scripts/ci-test-plan.mjs` only exempts Markdown documentation, root license/notice files and CODEOWNERS from visual checks. Missing/empty change lists retain visual coverage; a missing PR base SHA or failed Git comparison fails the job. No whole-workflow path filters leave required checks pending. Critical traces/screenshots use a separate output directory so the visual run does not erase them. Baselines and assertions are unchanged; full local runs still select every test. Browser workers remain at one until isolation and resource use are measured.
+The selector in `scripts/ci-test-plan.mjs` only exempts Markdown documentation, root license/notice files and CODEOWNERS from visual checks. Missing/empty change lists retain visual coverage; a missing PR base SHA or failed Git comparison fails the job. No whole-workflow path filters leave required checks pending. Each browser job uploads its own evidence, including on test failure. A failing matrix job leaves the other jobs running.
+
+Full runs split the functional project by spec file across four runners. All visual cases share one spec file and run together on a fifth runner. Ordinary PRs run the critical subset in one job and visual comparisons in a separate job when selected. Each runner uses one Playwright worker and its own production build. The 30-minute limit applies to each job. Local test selection is unchanged.
+
+To reproduce one functional shard locally, run `npm run test:e2e -- --project=functional --shard=1/4`. Substitute the index from the failed job. For the visual job, use `npm run test:e2e -- --project=visual`. Add `--list` to inspect the selection without launching a browser.
 
 Reproduce the PR browser gate locally:
 
