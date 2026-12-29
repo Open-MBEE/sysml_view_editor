@@ -44,7 +44,7 @@ The read-only document surface renders engine HTML and reveals declarations in s
 
 - Editing document text in place (paragraph and span text, titles, captions) through Toolkit source transactions with the same preview/review flow as graphical edits.
 - Exporting PDF, which needs the engine's external converters (WeasyPrint, pandoc, mermaid-cli) and is unavailable in the browser; a hosted service or the CLI remains the route.
-- Publishing rendered documents to Flexo MMS alongside the planned project checkout/publication flow.
+- Publishing rendered documents to Flexo MMS alongside the planned project publication flow.
 - Replacing the local `studio_render_document_v1` overlay with the upstream `RenderDocument` RPC once the pinned engine serves it; the bridge already mirrors its field names.
 
 ## Follow-on usability and rendering
