@@ -15,6 +15,31 @@ const explorationError =
 test('accepted recovery exploration errors survive current failures and clear after successful exploration', async ({
   page,
 }) => {
+  // Inject one invalid source location into an otherwise real exploration.
+  // A valid requirement subject no longer produces this error on its own.
+  await page.addInitScript(() => {
+    const NativeWorker = window.Worker;
+    window.Worker = class extends NativeWorker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        this.addEventListener('message', (event: MessageEvent<unknown>) => {
+          const { value } = event.data as {
+            value?: {
+              request?: unknown;
+              correspondence?: {
+                subject: { qualifiedName?: string; origin?: { file: string } };
+              }[];
+            };
+          };
+          if (!value?.request) return;
+          const part = value.correspondence?.find(
+            (item) => item.subject.qualifiedName === 'P::C',
+          );
+          if (part?.subject.origin) part.subject.origin.file = 'missing.sysml';
+        });
+      }
+    };
+  });
   await page.goto('/app');
   await waitForLauncher(page);
   const documents = [{ name: 'model.sysml', text: failing }];
