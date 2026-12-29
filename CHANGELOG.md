@@ -12,6 +12,7 @@ This log starts with the December 15, 2026 deployment. It tracks changes on `dev
 - Contributor checks now enforce React Hooks, complexity and function length rules through ESLint. [#64](https://github.com/Open-MBEE/sysml_view_editor/pull/64)
 - Requirements diagrams now show the link from a requirement to its subject’s type after the OpenSysML upgrade. [#62](https://github.com/Open-MBEE/sysml_view_editor/pull/62)
 - Contributors can now track changes on `develop` separately from verified sandbox deployments. The PR template includes a changelog reminder.
+- When opening a workspace tab fails, keyboard focus returns to the tab chooser after the editor finishes loading.
 
 ## 2026-12-15 — View scope and builder
 
