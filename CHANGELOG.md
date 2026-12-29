@@ -6,6 +6,7 @@ This log starts with the December 15, 2026 deployment. It tracks changes on `dev
 
 <!-- Add new entries here. Move only the changes included in a verified deployment. -->
 
+- Project overview skips synthetic attributes without a source location when listing authored values. This restores the rover overview with OpenSysML 0.14.1.
 - The browser uses OpenSysML 0.14.1 for model queries and SysML Toolkit 0.14.0 for source edits and language assistance. The compressor, rover and traceability examples use default subject bindings where satisfaction supplies the subject. Existing models that bind a requirement subject with `=` and also specify `satisfy … by …` now report an error. Use `default =` if the satisfaction supplies the subject, or keep the fixed binding and omit the `by` clause.
 - The development server now uses Vite 8.2.6 to address [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).
 - Contributor checks now enforce React Hooks, complexity and function length rules through ESLint. [#64](https://github.com/Open-MBEE/sysml_view_editor/pull/64)
