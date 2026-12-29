@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Plus, Eye, Table2, Grid3X3, FileText } from 'lucide-react';
 import { Button } from '$lib/ui/primitives/button';
 import {
@@ -23,6 +23,24 @@ export function WorkspaceOpener({
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const choosing = useRef(false);
+  const [focusRequest, requestFocus] = useState(0);
+  const handled = useRef(0);
+  // A failed worker request can resolve before React re-enables the trigger.
+  // Wait for that commit and do not replay focus after leaving the workspace.
+  useLayoutEffect(() => {
+    if (handled.current === focusRequest) return;
+    if (active && !open && state.busy) return;
+    handled.current = focusRequest;
+    const button = trigger.current;
+    if (
+      active &&
+      !open &&
+      button &&
+      !button.disabled &&
+      button.getClientRects().length
+    )
+      button.focus({ preventScroll: true });
+  }, [active, open, focusRequest, state.busy]);
   useEffect(() => {
     if (!active) setOpen(false);
   }, [active]);
@@ -32,11 +50,7 @@ export function WorkspaceOpener({
   async function choose(tab: WorkspaceTab) {
     choosing.current = true;
     setOpen(false);
-    if (!(await onOpen(tab)))
-      requestAnimationFrame(() => {
-        if (trigger.current?.getClientRects().length)
-          trigger.current.focus({ preventScroll: true });
-      });
+    if (!(await onOpen(tab))) requestFocus((request) => request + 1);
   }
   return (
     <Popover
