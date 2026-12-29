@@ -1,7 +1,17 @@
 import type { Edge, Rect } from '@xyflow/react';
-import type { ViewArtifact } from '$lib/workspace/views';
+import { sourceAttributeCount } from './source-attributes';
+import type { ArtifactNode, ViewArtifact } from '$lib/workspace/views';
 import type { StructureNode } from './structure';
 export const explorationHeaderHeight = 52;
+
+export function explorationContentHeight(item: ArtifactNode) {
+  const rows = sourceAttributeCount(item);
+  return (
+    explorationHeaderHeight +
+    (rows ? rows * 48 + 1 : 0) +
+    (item.ports?.length ?? 0) * 30
+  );
+}
 export interface RoutePoint {
   x: number;
   y: number;
@@ -121,7 +131,8 @@ export function routeOverview(
         lane * 18;
       exitX = entryX;
       labelX = entryX;
-      minY = bounds.y + explorationHeaderHeight + 12;
+      minY =
+        bounds.y + explorationContentHeight(byId.get(owner)!.data.item) + 12;
       maxY = bounds.y + bounds.height - 12;
     } else {
       const sourceRoot = rect(rootOf(edge.from)),
