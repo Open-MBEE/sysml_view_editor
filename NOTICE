@@ -9,12 +9,12 @@ license. Application code and legacy repository structure were not imported whol
 
 OpenSysML engine source:
 https://github.com/Open-MBEE/OpenSysML
-Pinned source: aa45b3d8e9c48bc3ac96ee796d8d8bd4c9689ff3 (nightly-20261210-aa45b3d8e9, 3591 commits after 0.13.0)
+Pinned source: 0eb166888fc763311dd7e020a74500961deaf605 (v0.14.1)
 Apache-2.0. Local bridge overlays are maintained in engine-bridge/opensysml/.
 
 SysML Toolkit:
 https://github.com/Open-MBEE/sysml-toolkit
-Pinned source: 339ef0e073d06e553e81c079755ddfcd224e4b92 (0.10.10)
+Pinned source: 15baacf60668eb8cb88a494005c5ff7058b35103 (0.14.0)
 Engine code: Apache-2.0. Bundled OMG library material includes EPL-2.0 terms.
 Asset preparation retains upstream LICENSE, LICENSE-EPL-2.0,
 THIRD-PARTY-NOTICES.md, build information and generated provenance.

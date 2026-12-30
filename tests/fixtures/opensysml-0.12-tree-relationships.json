@@ -68,35 +68,35 @@
       "kind": "typing",
       "from": "TraceRequirements::rightSpecification::rightCapacity",
       "to": "TraceRequirements::MinimumCapacity",
-      "declaration": "requirements.sysml@975:12"
+      "declaration": "requirements.sysml@983:12"
     },
     {
       "kind": "typing",
       "from": "TraceRequirements::unlinkedCapacity",
       "to": "TraceRequirements::MinimumCapacity",
-      "declaration": "requirements.sysml@1116:15"
+      "declaration": "requirements.sysml@1132:15"
     },
     {
       "kind": "typing",
       "from": "TraceRequirements::excludedCapacity",
       "to": "TraceRequirements::MinimumCapacity",
-      "declaration": "requirements.sysml@1235:15"
+      "declaration": "requirements.sysml@1251:15"
     },
     {
       "kind": "reference subsetting",
-      "from": "requirements.sysml@1306:58",
+      "from": "requirements.sysml@1330:58",
       "to": "TraceRequirements::excludedCapacity",
       "declaration": ""
     },
     {
       "kind": "reference subsetting",
-      "from": "requirements.sysml@1369:71",
+      "from": "requirements.sysml@1393:71",
       "to": "TraceRequirements::leftSpecification::leftCapacity",
       "declaration": ""
     },
     {
       "kind": "reference subsetting",
-      "from": "requirements.sysml@1445:74",
+      "from": "requirements.sysml@1469:74",
       "to": "TraceRequirements::rightSpecification::rightCapacity",
       "declaration": ""
     },

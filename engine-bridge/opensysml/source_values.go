@@ -564,7 +564,8 @@ func (c *cachedModel) sourceValues(out *EvaluatedView, declarations map[string]*
 		}
 		attributes := []SourceAttribute{}
 		for _, member := range m.MembersOf(effectiveOwner) {
-			if !sourceAttributeLike(member) || c.Index.IsLibraryDocument(member.DocName) {
+			// Synthetic members such as transitionLink have no authored declaration to display.
+			if !sourceAttributeLike(member) || c.Index.IsLibraryDocument(member.DocName) || !member.Origin().Located() {
 				continue
 			}
 			context := append(append([]string{}, ref.Context...), originKey(member.Origin()))
