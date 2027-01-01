@@ -2,6 +2,7 @@ import {
   sourceAttributeLabel,
   sourceAttributeCount,
 } from './source-attributes';
+import { PortFeedback } from './PortCanvas';
 import { attributeLabel } from './attribute-label';
 import { explorationHeaderHeight } from './exploration';
 import { createContext, useContext } from 'react';
@@ -18,6 +19,7 @@ export const SelectDiagramSymbol = createContext<
 
 export function StructureNode({ data }: NodeProps<StructureNodeType>) {
   const select = useContext(SelectDiagramSymbol);
+  const feedback = useContext(PortFeedback);
   const { item, compound, compact, behavior, dense } = data;
   return (
     <>
@@ -118,6 +120,13 @@ export function StructureNode({ data }: NodeProps<StructureNodeType>) {
               <button
                 type="button"
                 className="nodrag nopan"
+                data-port-symbol={port.id}
+                data-connect={feedback(port.id)}
+                title={
+                  feedback(port.id) === 'source'
+                    ? 'Drag to a compatible port or click to inspect.'
+                    : undefined
+                }
                 aria-label={`${port.direction ? port.direction + ' ' : ''}port ${port.name}${port.type ? ' : ' + port.type : ''}`}
                 onClick={(event) => {
                   event.stopPropagation();

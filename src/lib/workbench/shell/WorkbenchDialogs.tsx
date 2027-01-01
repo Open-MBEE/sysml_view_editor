@@ -1,3 +1,4 @@
+import type { PortPair } from '../diagrams/PortCanvas';
 import { Diagram } from '../diagrams/Diagram';
 import { supportsDiagram } from '../diagrams/supports-diagram';
 import { ViewBuilder } from './ViewBuilder';
@@ -15,6 +16,7 @@ import type { EditProposal, SemanticCommand } from '$lib/workspace/editing';
 import type { EvaluatedView } from '$lib/workspace/views';
 import { NewPartForm, NewConnectionForm } from './StructuralAuthoring';
 export function WorkbenchDialogs({
+  portPair,
   kind,
   fallbackFocus,
   model,
@@ -38,6 +40,7 @@ export function WorkbenchDialogs({
   selected?: ModelElement;
   view: EvaluatedView | null;
   selectedSymbol?: string;
+  portPair?: PortPair;
   proposal?: EditProposal;
   documents: readonly SourceDocument[];
   busy: boolean;
@@ -100,6 +103,7 @@ export function WorkbenchDialogs({
       )}
       {kind === 'connection' && model && (
         <NewConnectionForm
+          portPair={portPair}
           model={model}
           selected={selected}
           selectedSymbol={selectedSymbol}

@@ -8,6 +8,8 @@ Open `examples/assembly/`, then use **New part** in the diagram toolbar or **New
 
 Use **Connect ports** in a structural diagram or select a port and choose **Connect selected port**. The form preserves the usage-qualified endpoint identity, filters destination choices by explicit direction and identical resolved port type, and offers a common source owner. Wrapped endpoint summaries keep the complete selections readable at narrow widths. Review and apply through the same transaction path.
 
+In a named interconnection diagram, drag a visible output or inout port by its square or label. The diagram highlights compatible input or inout ports. Dropping on a highlighted port preselects both usage-qualified ends in **Connect ports**. A drop elsewhere or Escape cancels the gesture without editing source. Dragging is unavailable during exploration, in embedded previews, with a pending source draft, while busy or when locked. The toolbar and Inspector actions remain available for keyboard operation.
+
 ## Engine and workspace responsibilities
 
 The owning [command schemas](../../src/lib/workspace/editing/index.ts) add `createPart` and `connectPorts`. [Toolkit normalization](../../src/lib/engines/toolkit/transform.worker.ts) uses the pinned `insertMember` operation with explicit owner and declaration text. It rejects refused previews, findings and edits without splices. Leading `::` reference spelling is not used; the pinned SDK accepts the qualified references used by these commands.

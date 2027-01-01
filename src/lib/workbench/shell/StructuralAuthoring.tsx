@@ -1,3 +1,4 @@
+import type { PortPair } from '../diagrams/PortCanvas';
 import { useState } from 'react';
 import { Input } from '$lib/ui/primitives/input';
 import { Button } from '$lib/ui/primitives/button';
@@ -11,6 +12,7 @@ import type { SemanticCommand } from '$lib/workspace/editing';
 import {
   structuralPorts,
   compatiblePorts,
+  type PortEndpoint,
 } from '$lib/workspace/editing/structure';
 
 const simpleQualified = /^[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*$/;
@@ -19,6 +21,7 @@ type Props = {
   selected?: ModelElement;
   view: EvaluatedView | null;
   selectedSymbol?: string;
+  portPair?: PortPair;
   busy: boolean;
   onClose: () => void;
   onReview: (command: SemanticCommand) => void;
@@ -119,6 +122,7 @@ export function NewPartForm({
 }
 
 export function NewConnectionForm({
+  portPair,
   model,
   view,
   selectedSymbol,
@@ -127,27 +131,24 @@ export function NewConnectionForm({
   onReview,
 }: Props) {
   const ports = structuralPorts(model, view);
-  const encode = (port: Pick<(typeof ports)[number], 'usage' | 'port'>) =>
-    `${port.usage}#${port.port}`;
+  const encode = (port?: PortEndpoint) =>
+    port ? `${port.usage}#${port.port}` : '';
   const initial = ports.find((port) => port.symbol === selectedSymbol);
   const source =
     initial && initial.direction !== 'in'
       ? initial
       : ports.find((port) => port.direction !== 'in');
-  const [fromId, setFromId] = useState(source ? encode(source) : '');
+  const [fromId, setFromId] = useState(() => encode(portPair?.from ?? source));
   const from = ports.find((port) => encode(port) === fromId);
   const targets = from
     ? ports.filter((port) => compatiblePorts(from, port))
     : [];
   const [toId, setToId] = useState(() =>
-    initial &&
-    initial.direction === 'in' &&
-    from &&
-    compatiblePorts(from, initial)
-      ? encode(initial)
-      : targets[0]
-        ? encode(targets[0])
-        : '',
+    encode(
+      portPair?.to ??
+        targets.find((port) => port === initial && port.direction === 'in') ??
+        targets[0],
+    ),
   );
   const to = targets.find((port) => encode(port) === toId) ?? targets[0];
   const owners = model.elements
