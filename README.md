@@ -228,6 +228,8 @@ This implementation supports a bounded source/structure editing workflow. It doe
 
 ## Open a local copy from Flexo
 
+The local gateway compresses large browser engines and scripts when the browser accepts gzip. Browsers can revalidate public build assets. The launcher and Flexo API responses retain `Cache-Control: no-store`.
+
 On a trusted, single-user machine, build the editor with `npm ci` and `npm run build`. Supply a short-lived, read-only bearer token in the server process environment as `FLEXO_TOKEN`. Never put it in a browser URL, a Vite variable or a tracked file. Run `npm run preview:flexo` and visit `http://127.0.0.1:4180/app`. The ordinary static build and preview do not connect to Flexo.
 
 The optional Node server expects the Flexo SysML v2 API with generated notation enabled at `http://127.0.0.1:8083`. Use `FLEXO_URL` for another HTTP or HTTPS port on 127.0.0.1 and `FLEXO_PORT` to change the editor port. Both services must stay on loopback. Local processes that can access the editor port can read data with the gateway's permissions. Do not expose this service on a shared network. Stop it with Ctrl+C.

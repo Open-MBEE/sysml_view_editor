@@ -6,6 +6,8 @@ This log starts with the December 15, 2026 deployment. It tracks changes on `dev
 
 <!-- Add new entries here. Move only the changes included in a verified deployment. -->
 
+- Reduce startup transfers in the local Flexo gateway by compressing browser engines and revalidating public assets. Model responses remain uncached.
+
 - On narrow screens the source panel restores its split height after switching to source-only mode and back.
 - ESLint now resolves minimatch 11.0.31 to address [GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr).
 - The development server now uses Vite 8.2.6 to address [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).

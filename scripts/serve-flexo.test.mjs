@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createServer, get } from 'node:http';
 import { once } from 'node:events';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createFlexoServer } from './serve-flexo.mjs';
@@ -44,11 +44,15 @@ async function gateway(t) {
     '<html><head></head><body></body></html>',
   );
   await writeFile(join(directory, 'engine.wasm'), 'asset');
+  await mkdir(join(directory, 'vendor'));
+  await writeFile(join(directory, 'vendor/engine.wasm'), 'wasm'.repeat(4096));
+  await writeFile(join(directory, 'vendor/stdlib.gz'), 'gzip'.repeat(4096));
+  await writeFile(join(directory, 'sample.sysml'), 'model'.repeat(4096));
   const url = await listen(
     t,
     await createFlexoServer({ token: auth, endpoint }, directory),
   );
-  return { url, calls };
+  return { url, calls, directory };
 }
 
 test('the local launcher serves build assets and keeps credentials on the server', async (t) => {
@@ -100,4 +104,67 @@ test('rejects foreign origins, writes, unlisted routes and missing client header
   assert.equal(response.statusCode, 403);
   response.resume();
   assert.deepEqual(calls, []);
+});
+
+test('compresses large public engine binaries only on request and revalidates the bytes', async (t) => {
+  const { url, calls, directory } = await gateway(t);
+  const path = url + '/vendor/engine.wasm';
+  const response = await fetch(path, {
+    headers: { 'Accept-Encoding': 'br, GZIP; q=0.8' },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'application/wasm');
+  assert.equal(response.headers.get('content-encoding'), 'gzip');
+  assert.equal(response.headers.get('vary'), 'Accept-Encoding');
+  assert.equal(response.headers.get('cache-control'), 'private, no-cache');
+  const tag = response.headers.get('etag');
+  assert.match(tag, /^W\/"[a-f0-9]{64}"$/);
+  assert.equal(await response.text(), 'wasm'.repeat(4096));
+  for (const header of [
+    'identity',
+    'gzip;q=0',
+    'gzip;q=0.000, *',
+    'notgzip',
+    'gzip; q=invalid',
+  ]) {
+    const raw = await fetch(path, { headers: { 'Accept-Encoding': header } });
+    assert.equal(raw.headers.get('content-encoding'), null);
+    assert.equal(await raw.text(), 'wasm'.repeat(4096));
+  }
+  const warm = await fetch(path, { headers: { 'If-None-Match': tag } });
+  assert.equal(warm.status, 304);
+  assert.equal(await warm.text(), '');
+  const different = await fetch(path, {
+    headers: { 'If-None-Match': 'W/"other"' },
+  });
+  assert.equal(different.status, 200);
+  assert.equal(await different.text(), 'wasm'.repeat(4096));
+  await writeFile(join(directory, 'vendor/engine.wasm'), 'next'.repeat(4096));
+  const rebuilt = await fetch(path, { headers: { 'If-None-Match': tag } });
+  assert.equal(rebuilt.status, 200);
+  assert.notEqual(rebuilt.headers.get('etag'), tag);
+  assert.equal(await rebuilt.text(), 'next'.repeat(4096));
+  const library = await fetch(url + '/vendor/stdlib.gz');
+  assert.equal(library.headers.get('content-encoding'), null);
+  assert.equal(await library.text(), 'gzip'.repeat(4096));
+  assert.deepEqual(calls, []);
+});
+
+test('the browser cache never covers the launcher, API or model files', async (t) => {
+  const { url } = await gateway(t);
+  for (const path of [
+    '/app',
+    '/index.html',
+    '/flexo-api/projects',
+    '/sample.sysml',
+    '/missing.wasm',
+  ]) {
+    const response = await fetch(url + path, {
+      headers: { ...headers, 'If-None-Match': '*' },
+    });
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal(response.headers.get('etag'), null);
+    assert.equal(response.headers.get('content-encoding'), null);
+    assert.notEqual(response.status, 304);
+  }
 });

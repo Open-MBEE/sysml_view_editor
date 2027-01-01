@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
 import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve, extname, relative, sep } from 'node:path';
@@ -25,10 +28,63 @@ const types = {
   '.md': 'text/plain; charset=utf-8',
 };
 
+const compress = promisify(gzip);
+function acceptsGzip(header = '') {
+  return header.split(',').some((entry) => {
+    const match =
+      /^gzip(?:\s*;\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?$/i.exec(
+        entry.trim(),
+      );
+    return match && Number(match[1] ?? 1) > 0;
+  });
+}
+
+// A browser may start multiple workers with the same large engine. Keep
+// at most one compressed representation per allowlisted build path.
+function compressedAssets() {
+  const entries = new Map();
+  return (path, tag, data) => {
+    const cached = entries.get(path);
+    if (cached?.tag === tag) return cached.value;
+    const value = compress(data).catch((error) => {
+      if (entries.get(path)?.value === value) entries.delete(path);
+      throw error;
+    });
+    entries.set(path, { tag, value });
+    return value;
+  };
+}
+
+// The worker timeout includes downloading the engines. Revalidate only
+// public build assets. The launcher and every Flexo response stay no-store.
+async function sendAsset(path, data, req, res, encode) {
+  const extension = extname(path);
+  res.setHeader('Content-Type', types[extension] ?? 'application/octet-stream');
+  const bundled = path.startsWith('/vendor/') || path.startsWith('/assets/');
+  if (bundled && ['.wasm', '.js', '.css', '.gz'].includes(extension)) {
+    const tag = 'W/"' + createHash('sha256').update(data).digest('hex') + '"';
+    res.setHeader('ETag', tag);
+    res.setHeader('Cache-Control', 'private, no-cache');
+    res.setHeader('Vary', 'Accept-Encoding');
+    if (req.headers['if-none-match'] === tag) return res.writeHead(304).end();
+    if (
+      extension !== '.gz' &&
+      data.length >= 4096 &&
+      acceptsGzip(req.headers['accept-encoding'])
+    ) {
+      const encoded = await encode(path, tag, data);
+      res.setHeader('Content-Encoding', 'gzip');
+      return res.end(encoded);
+    }
+  }
+  res.end(data);
+}
+
 // Only serve files present in the production build. Never resolve a request path
 // against the working directory or expose the developer's environment.
 async function assets(directory) {
   const files = new Map();
+  const encode = compressedAssets();
   for (const entry of await readdir(directory, {
     recursive: true,
     withFileTypes: true,
@@ -43,7 +99,7 @@ async function assets(directory) {
     '<head>',
     '<head><meta name="flexo-gateway" content="enabled">',
   );
-  return async (path, res) => {
+  return async (path, req, res) => {
     if (['/', '/app', '/app/', '/index.html'].includes(path)) {
       res.writeHead(200, { 'Content-Type': types['.html'] }).end(launcher);
       return;
@@ -51,11 +107,7 @@ async function assets(directory) {
     const file = files.get(path);
     if (!file) return res.writeHead(404).end();
     const data = await readFile(file);
-    res
-      .writeHead(200, {
-        'Content-Type': types[extname(file)] ?? 'application/octet-stream',
-      })
-      .end(data);
+    await sendAsset(path, data, req, res, encode);
   };
 }
 
@@ -110,7 +162,7 @@ export async function createFlexoServer(config, directory = build) {
         )
           return res.writeHead(403).end();
         await serveApi(req, res, config);
-      } else await serveAsset(req.url.split('?')[0], res);
+      } else await serveAsset(req.url.split('?')[0], req, res);
     } catch (error) {
       if (!res.destroyed)
         send(res, 502, {
