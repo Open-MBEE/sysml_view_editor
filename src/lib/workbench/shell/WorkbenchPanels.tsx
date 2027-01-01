@@ -60,6 +60,8 @@ function useLayoutController(mode: Mode, onMode: (mode: Mode) => void) {
   const [storageFailed, setStorageFailed] = useState(initial.failed);
   const [expanded, setExpanded] = useState<Expanded>(null);
   const [narrow, setNarrow] = useState(() => window.innerWidth <= 900);
+  const lastSplit = useRef<number | null>(null);
+  const beforeCode = useRef<number | null>(null);
   const outer = useRef<GroupImperativeHandle>(null);
   const editors = useRef<GroupImperativeHandle>(null);
   const vertical = useRef<GroupImperativeHandle>(null);
@@ -107,6 +109,19 @@ function useLayoutController(mode: Mode, onMode: (mode: Mode) => void) {
   // Apply after the panel library registers changed size constraints. Normal
   // preferences remain independent of temporary focus/maximise layouts.
   useEffect(() => {
+    function splitShare() {
+      // A narrow split can settle at a different height from the saved
+      // preference. Restore that split once after leaving source-only mode.
+      if (!narrow || mode === 'diagram') {
+        lastSplit.current = null;
+        beforeCode.current = null;
+      } else if (mode === 'code' && !expanded) {
+        beforeCode.current = lastSplit.current;
+      }
+      const sourceShare = beforeCode.current ?? preferences.source;
+      if (mode === 'split' && !expanded) beforeCode.current = null;
+      return sourceShare;
+    }
     const apply = () => {
       outer.current?.setLayout({
         explorer:
@@ -122,15 +137,16 @@ function useLayoutController(mode: Mode, onMode: (mode: Mode) => void) {
               ? 100 - preferences.explorer
               : 100,
       });
+      const sourceShare = splitShare();
       editors.current?.setLayout({
         centre: visible.source
           ? visible.canvas || visible.inspection
-            ? 100 - preferences.source
+            ? 100 - sourceShare
             : 0
           : 100,
         source: visible.source
           ? visible.canvas || visible.inspection
-            ? preferences.source
+            ? sourceShare
             : 100
           : 0,
       });
@@ -161,6 +177,7 @@ function useLayoutController(mode: Mode, onMode: (mode: Mode) => void) {
     preferences.source,
     preferences.inspection,
     narrow,
+    mode,
   ]);
   function leaveFullscreen() {
     if (document.fullscreenElement)
@@ -215,7 +232,16 @@ function useLayoutController(mode: Mode, onMode: (mode: Mode) => void) {
     value: Layout,
     meta: LayoutChangedMeta,
   ) {
-    if (!meta.isUserInteraction || expanded) return;
+    if (expanded) return;
+    if (
+      group === 'editors' &&
+      narrow &&
+      mode === 'split' &&
+      value.centre &&
+      value.source
+    )
+      lastSplit.current = value.source;
+    if (!meta.isUserInteraction) return;
     const wanted = meta.requestedLayout ?? value;
     if (group === 'outer')
       remember({

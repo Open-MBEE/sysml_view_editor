@@ -1525,6 +1525,12 @@ for (const theme of ['light', 'dark'])
       page,
     }) => {
       await ready(page, { split: false, inspection: false });
+      // The reference keeps the desktop camera when narrowing the window.
+      // Nodes can be visible before the initial fit has finished.
+      if (width === 390)
+        await expect(
+          page.getByLabel('Current zoom', { exact: true }),
+        ).toHaveText('69%');
       await page.setViewportSize({ width, height: 900 });
       await hideExplorer(page);
       await page
