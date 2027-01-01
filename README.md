@@ -122,7 +122,8 @@ Use **Open** to select both SysML files from [`examples/assembly/`](examples/ass
 
 - Select a part in Model or the diagram to review a rename.
 - Choose **New part** in the diagram or **New part in selection** in the Inspector. Select an owner, name and existing part definition, then review and apply the change.
-- Choose **Connect ports**, or select a directed port and choose **Connect selected port**. Select compatible usage-qualified endpoints, then review and apply the connection.
+- Drag an output or inout port by its label or square to a highlighted destination. Check both endpoints in **Connect ports**, then review and apply the connection. Press Escape to cancel a drag.
+- You can also choose **Connect ports** directly or select a directed port and choose **Connect selected port**.
 - Use source undo/redo, switch views and download/reopen the project to continue working.
 
 Connection creation currently requires explicit compatible directions and identical resolved port types. Conjugated and ambiguous endpoint paths are unavailable for graphical creation. [Authoring workflow and supported subset](docs/architecture/graphical-authoring.md).
