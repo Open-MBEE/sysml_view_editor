@@ -27,10 +27,17 @@ export async function readProjectFiles(
       text: await item.text(),
     })),
   );
+  return sourceProject(chosen[0]!.name.replace(/\.sysml$/, ''), documents);
+}
+
+export function sourceProject(
+  name: string,
+  documents: ProjectBundle['documents'],
+): ProjectBundle {
   return {
     format: 'sysmlv2-view-project',
     version: 1,
-    name: chosen[0]!.name.replace(/\.sysml$/, ''),
+    name,
     documents,
     drafts: documents,
     presentations: {},

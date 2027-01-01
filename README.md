@@ -168,7 +168,7 @@ React Flow draws the interactive diagrams and ELK supplies automatic layout. The
 
 Use **Projects** to return to the launcher and **Resume project** to continue. The live workbench stays mounted while you browse the launcher or landing page, retaining source drafts, accepted history, selection and diagram state. A full reload starts at the launcher; existing browser recovery is offered explicitly. Landing and app share one appearance preference controller.
 
-Models without named views open a temporary project overview. Choose **Explore model** in the diagram’s view selector to browse project/package scopes or an explicit part definition/usage, with separate scope and representation controls and a full qualified scope caption. Overview boxes show package/ownership hierarchy; parallel declarations have separate relationship labels. Exploration uses applied source, preserves drafts and saved named-view positions, and does not persist its scope or allow graphical edits. Typed usages do not automatically expand their type’s internals. Folder write-back and Flexo project/branch checkout remain planned. Opening source imports copies; it does not connect to a folder or remote branch.
+Models without named views open a temporary project overview. Choose **Explore model** in the diagram’s view selector to browse project/package scopes or an explicit part definition/usage, with separate scope and representation controls and a full qualified scope caption. Overview boxes show package/ownership hierarchy; parallel declarations have separate relationship labels. Exploration uses applied source, preserves drafts and saved named-view positions, and does not persist its scope or allow graphical edits. Typed usages do not automatically expand their type’s internals. Folder write-back remains planned. Imported files are local copies. The [optional Flexo gateway](#open-a-local-copy-from-flexo) reads a selected branch commit.
 
 **Download project** saves one `.sysml-project.json`; **Open** accepts that bundle or multiple `.sysml` files. Downloads do not write back to the imported folder. **Local recovery** keeps one recovery copy in this browser using IndexedDB, including applied source, unapplied drafts, diagram positions and the active file/view. On reload, choose **Restore recovery** or **Discard recovery** before new work can replace that copy. The dialog can disable local saving or retry storage failures. Browser storage can be cleared; retain downloaded projects as portable backups. Restored work remains modified until downloaded. With saving enabled, returning to a clean project clears this session’s older recovery; a competing tab cannot silently overwrite a newer copy.
 
@@ -226,7 +226,21 @@ Start with the [documentation index](docs/README.md) for current capabilities, a
 
 This implementation supports a bounded source/structure editing workflow. It does not claim complete SysML v2 language, notation, execution or interchange conformance. Owned-port boundary notation, effective conjugated directions, behavior renderers and broader editing commands remain explicit gaps.
 
-Flexo MMS checkout and publishing are planned; the current workbench uses local project files. Read the [integration research](docs/research/openmbee-flexo-mms.md) and [roadmap](docs/next-steps.md#4-flexo-checkout-then-reviewed-publication) for the proposed direction.
+## Open a local copy from Flexo
+
+The local gateway compresses large browser engines and scripts when the browser accepts gzip. Browsers can revalidate public build assets. The launcher and Flexo API responses retain `Cache-Control: no-store`.
+
+On a trusted, single-user machine, build the editor with `npm ci` and `npm run build`. Supply a short-lived, read-only bearer token in the server process environment as `FLEXO_TOKEN`. Never put it in a browser URL, a Vite variable or a tracked file. Run `npm run preview:flexo` and visit `http://127.0.0.1:4180/app`. The ordinary static build and preview do not connect to Flexo.
+
+The optional Node server expects the Flexo SysML v2 API with generated notation enabled at `http://127.0.0.1:8083`. Use `FLEXO_URL` for another HTTP or HTTPS port on 127.0.0.1 and `FLEXO_PORT` to change the editor port. Both services must stay on loopback. Local processes that can access the editor port can read data with the gateway's permissions. Do not expose this service on a shared network. Stop it with Ctrl+C.
+
+1. Choose **Open from Flexo**, select the project and branch, and check the commit ID and element count. A new selection resolves the branch head once and reads each element page and the generated text from that commit.
+2. Choose **Open local copy** to import `generated.sysml`. The editor checks the source before replacing the current model. If the current project has unsaved changes, download it first or decline replacement.
+3. Edit locally and use **Download project**. Flexo stays unchanged. Browser recovery can store a local copy. The project header shows the session's source branch and commit. The downloaded file preserves the editor project, not the repository connection or server IDs as a separate record.
+
+This import is limited to Flexo's UUID-based API, up to 1,000 pages and 50,000 entries per collection, 16 MiB per JSON response and 5 MiB of UTF-8 source. The default page size is 100 (override with `FLEXO_PAGE_SIZE` from 1 to 100). A read times out after 30 seconds. Generated notation may omit original file boundaries, comments, diagram positions and unsupported data. A successful import does not establish a lossless round trip.
+
+For publication and identity preservation, see the [integration research](docs/research/openmbee-flexo-mms.md) and [roadmap](docs/next-steps.md#4-flexo-checkout-then-reviewed-publication) for the proposed direction.
 
 ## Contributing
 

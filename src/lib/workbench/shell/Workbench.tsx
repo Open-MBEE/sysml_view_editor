@@ -42,8 +42,10 @@ import {
   RecoveryBanner,
 } from '../recovery/RecoveryControls';
 import type { RecoveryEntry } from '../recovery/envelope';
+import { FlexoPicker, type FlexoSnapshot } from '../entry/FlexoPicker';
+
 import { ProjectLauncher } from '../entry/ProjectLauncher';
-import { ProjectHeader } from './ProjectHeader';
+import { ProjectHeader, type ProjectOrigin } from './ProjectHeader';
 import { loadLayout } from './layout';
 import { WorkspaceToolbar } from './WorkspaceToolbar';
 import { SourcePaneHeader } from './SourcePaneHeader';
@@ -54,6 +56,7 @@ import {
   createLocalProject,
   readProjectFiles,
   downloadProject,
+  sourceProject,
 } from './projectFiles';
 import type { EntryRequest } from '../entry/Application';
 import { DocumentPane } from '../documents/DocumentPane';
@@ -112,7 +115,7 @@ export function Workbench({
   const [readySession, setReadySession] = useState<Workspace | null>(null);
   const [launcherOpen, setLauncherOpen] = useState(true);
   const [everOpened, setEverOpened] = useState(false);
-  const [origin, setOrigin] = useState('Local project');
+  const [origin, setOrigin] = useState<ProjectOrigin>('Local project');
   const launcherTrigger = useRef<HTMLButtonElement>(null);
   const handledEntry = useRef<{ session: Workspace; id: number } | null>(null);
   const resumed = useRef(false);
@@ -540,7 +543,7 @@ export function Workbench({
   async function open(
     project: ProjectBundle,
     options: {
-      origin?: string;
+      origin?: ProjectOrigin;
       preferred?: string;
       mode?: Mode;
       unsaved?: boolean;
@@ -596,6 +599,18 @@ export function Workbench({
     const chosen = Array.from(files);
     if (!replaceAllowed()) return;
     await open(await readProjectFiles(chosen));
+  }
+  async function openFlexo(snapshot: FlexoSnapshot) {
+    if (!replaceAllowed()) return;
+    const { projectName, branchName, commit, project, branch, text } = snapshot;
+    const name = projectName.trim().slice(0, 120) || project;
+    await open(sourceProject(name, [{ name: 'generated.sysml', text }]), {
+      origin: {
+        label: `Flexo copy · ${commit.slice(0, 8)} · ${branchName}`,
+        details: `Project ${projectName} (${project})\nBranch ${branchName} (${branch})\nCommit ${commit}`,
+      },
+      unsaved: true,
+    });
   }
   function download() {
     downloadProject(workspace());
@@ -921,6 +936,16 @@ export function Workbench({
           }}
           onOpen={() => picker.current?.click()}
           onResume={resume}
+          flexo={
+            document.querySelector(
+              'meta[name="flexo-gateway"][content="enabled"]',
+            ) && (
+              <FlexoPicker
+                busy={state.busy || !readySession}
+                onOpen={(snapshot) => void run(() => openFlexo(snapshot))}
+              />
+            )
+          }
           projectName={state.project?.name}
           busy={state.busy || !readySession}
           error={error}
